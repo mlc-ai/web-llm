@@ -421,6 +421,13 @@ export class StreamingCountError extends Error {
   }
 }
 
+export class ChoiceCountError extends Error {
+  constructor(n: any) {
+    super("`n` should be a positive integer, but got " + n);
+    this.name = "ChoiceCountError";
+  }
+}
+
 export class SeedTypeError extends Error {
   constructor(seed: any) {
     super("`seed` should be an integer, but got " + seed);
