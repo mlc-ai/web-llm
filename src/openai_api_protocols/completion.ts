@@ -20,6 +20,7 @@ import {
   InvalidStreamOptionsError,
   SeedTypeError,
   StreamingCountError,
+  ChoiceCountError,
   UnsupportedFieldsError,
 } from "../error";
 import {
@@ -375,6 +376,16 @@ export function postInitAndCheckFields(
   });
   if (unsupported.length > 0) {
     throw new UnsupportedFieldsError(unsupported, "CompletionCreateParams");
+  }
+
+  // `n` must be a positive integer; otherwise the loop over choices silently
+  // returns no choices or a rounded-up number of them.
+  if (
+    request.n !== undefined &&
+    request.n !== null &&
+    !(Number.isInteger(request.n) && request.n >= 1)
+  ) {
+    throw new ChoiceCountError(request.n);
   }
 
   // 2. If streaming, n cannot be > 1, since we cannot manage multiple sequences at once
