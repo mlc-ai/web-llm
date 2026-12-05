@@ -79,7 +79,8 @@ export class Conversation {
     }
     return this.config.system_template.replace(
       MessagePlaceholders.system,
-      systemMessage,
+      // Function replacer: a string would expand `$&`, `$$`, etc. in user text.
+      () => systemMessage,
     );
   }
 
@@ -171,12 +172,12 @@ export class Conversation {
       if (this.config.role_templates !== undefined) {
         message_str = this.config.role_templates[role]?.replace(
           MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders],
-          textContentPart,
+          () => textContentPart,
         );
         if (this.use_function_calling && this.function_string !== "") {
           message_str = message_str?.replace(
             MessagePlaceholders.function,
-            this.function_string,
+            () => this.function_string,
           );
         }
         message_str = message_str?.replace(MessagePlaceholders.function, "");
@@ -348,9 +349,10 @@ export class Conversation {
             replacements.length !== 0 &&
             part.includes(MessagePlaceholders.function)
           ) {
+            const replacement = replacements.shift()!;
             part = part.replace(
               MessagePlaceholders.function,
-              replacements.shift()!,
+              () => replacement,
             );
           }
           return part;
