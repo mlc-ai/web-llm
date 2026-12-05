@@ -473,6 +473,24 @@ describe("Manifest prompt segments preserve modality order", () => {
     );
   });
 
+  test("inserts user, system, and tool text literally, even with `$` patterns", () => {
+    const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
+    const conversation = getConversation({
+      ...config.conv_template,
+      system_template: "SYS[{system_message}]",
+      role_templates: { user: "{function_string}<{user_message}>" },
+    } as any);
+    conversation.override_system_message = "cost $$5 and $&";
+    conversation.use_function_calling = true;
+    conversation.function_string = "tools: $' $`";
+    const text = "pay $$5, $&, $', $`, $1";
+    conversation.appendMessage(Role.user, text);
+    conversation.appendReplyHeader(Role.assistant);
+    const prompt = conversation.getPromptArray();
+    expect(prompt[0]).toBe("SYS[cost $$5 and $&]");
+    expect(prompt[1]).toContain("tools: $' $`<" + text + ">");
+  });
+
   test("compares native PCM content by value for multi-round reuse", () => {
     const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
     const request = (lastSample: number): ChatCompletionRequest => ({
