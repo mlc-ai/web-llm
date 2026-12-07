@@ -55,3 +55,4 @@ These examples demonstrate various capabilities via WebLLM's OpenAI-like API.
 
 - [web-llm-embed](https://huggingface.co/spaces/matthoffner/web-llm-embed): document chat prototype using react-llm with transformers.js embeddings
 - [DeVinci](https://x6occ-biaaa-aaaai-acqzq-cai.icp0.io/): AI chat app based on WebLLM and hosted on decentralized cloud platform
+- [Groundwork Browser LLM lab](https://sulayman-bowles.tech/browser-llm): guided WebGPU inference experiments using WebLLM in a dedicated worker, comparing sampling temperatures and synthetic document context, with explicit model downloads and local streaming, stop, unload, and cache controls.
