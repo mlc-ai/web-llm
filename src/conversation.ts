@@ -681,6 +681,11 @@ export function getConversationFromChatCompletionRequest(
 
   // 2. Populate conversation.messages
   const input = request.messages;
+  // The last-message check below indexes `input[input.length - 1]`, which is
+  // `undefined` for an empty array.
+  if (input.length === 0) {
+    throw new MessageOrderError("Messages must not be empty.");
+  }
   const lastId = input.length - 1;
   if (input[lastId].role !== "user" && input[lastId].role !== "tool") {
     throw new MessageOrderError(

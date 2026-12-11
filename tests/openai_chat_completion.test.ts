@@ -9,6 +9,7 @@ import {
   officialHermes2FunctionCallSchemaArray,
 } from "../src/support";
 import { MessagePlaceholders, ModelType } from "../src/config";
+import { MessageOrderError } from "../src/error";
 import { describe, expect, test } from "@jest/globals";
 
 describe("Check chat completion unsupported requests", () => {
@@ -577,5 +578,18 @@ describe("OpenAI API function calling", () => {
     expect(request.response_format!.schema).toEqual(
       officialHermes2FunctionCallSchemaArray,
     );
+  });
+
+  test("empty messages array throws MessageOrderError", () => {
+    const request: ChatCompletionRequest = {
+      messages: [],
+    };
+    expect(() =>
+      postInitAndCheckFields(
+        request,
+        "Llama-3.1-8B-Instruct-q4f32_1-MLC",
+        ModelType.LLM,
+      ),
+    ).toThrow(MessageOrderError);
   });
 });
