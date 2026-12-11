@@ -370,6 +370,22 @@ test("handleTask posts throw when task rejects", async () => {
   );
 });
 
+test.each([
+  [undefined, "undefined"],
+  [null, "null"],
+])(
+  "handleTask replies when a task rejects with %s",
+  async (reason, content) => {
+    const handler = new WebWorkerMLCEngineHandler();
+    await handler.handleTask("fail", () => Promise.reject(reason));
+    expect(globalThis.postMessage).toHaveBeenCalledWith({
+      kind: "throw",
+      uuid: "fail",
+      content,
+    });
+  },
+);
+
 test("completionStreamNextChunk returns data from stored generator", async () => {
   const handler = new WebWorkerMLCEngineHandler();
   const generator = (async function* () {
