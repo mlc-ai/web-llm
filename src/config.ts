@@ -2,6 +2,7 @@ import log from "loglevel";
 import { ResponseFormat } from "./openai_api_protocols";
 import { LogitProcessor, InitProgressCallback, LogLevel } from "./types";
 import {
+  ConfigValueError,
   DependencyError,
   InvalidNumberStringError,
   MinValueError,
@@ -243,6 +244,9 @@ export function postInitAndCheckGenerationConfigValues(
     // top_logprobs should be in range [0,5]
     if (!(config.top_logprobs! >= 0 && config.top_logprobs! <= 5)) {
       throw new RangeError("top_logprobs", 0, 5, "Got " + config.top_logprobs);
+    }
+    if (!Number.isInteger(config.top_logprobs)) {
+      throw new ConfigValueError("top_logprobs must be an integer.");
     }
   }
   // If defined logprobs but not top_logprobs, simply make it 0

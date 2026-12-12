@@ -40,6 +40,21 @@ describe("Check generation config illegal values", () => {
     );
   });
 
+  test("reject fractional top_logprobs", () => {
+    expect(() =>
+      postInitAndCheckGenerationConfigValues({
+        logprobs: true,
+        top_logprobs: 1.5,
+      }),
+    ).toThrow("top_logprobs must be an integer");
+  });
+
+  test.each([0, 5])("allow top_logprobs = %i", (top_logprobs) => {
+    const config = { logprobs: true, top_logprobs };
+    postInitAndCheckGenerationConfigValues(config);
+    expect(config.top_logprobs).toBe(top_logprobs);
+  });
+
   test("top_logprobs out of range", () => {
     expect(() => {
       const genConfig: GenerationConfig = {
