@@ -19,6 +19,7 @@ import { MLCEngineInterface } from "../types";
 import {
   InvalidStreamOptionsError,
   SeedTypeError,
+  CompletionCountError,
   StreamingCountError,
   UnsupportedFieldsError,
 } from "../error";
@@ -125,6 +126,7 @@ export interface CompletionCreateParamsBase {
 
   /**
    * How many completions to generate for each prompt.
+   * Must be a positive integer when supplied. Streaming supports only one choice.
    */
   n?: number | null;
 
@@ -378,6 +380,9 @@ export function postInitAndCheckFields(
   }
 
   // 2. If streaming, n cannot be > 1, since we cannot manage multiple sequences at once
+  if (request.n != null && (!Number.isInteger(request.n) || request.n < 1)) {
+    throw new CompletionCountError();
+  }
   if (request.stream && request.n && request.n > 1) {
     throw new StreamingCountError();
   }

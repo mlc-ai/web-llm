@@ -102,6 +102,21 @@ describe("Check completion unsupported requests", () => {
     );
   });
 
+  test.each([0, -1, 1.5, NaN, Infinity])(
+    "rejects invalid choice count %s",
+    (n) => {
+      expect(() =>
+        postInitAndCheckFields({ prompt: "hello", n }, "model"),
+      ).toThrow("positive integer");
+    },
+  );
+
+  test.each([null, 1, 2])("accepts choice count %s", (n) => {
+    expect(() =>
+      postInitAndCheckFields({ prompt: "hello", n }, "model"),
+    ).not.toThrow();
+  });
+
   test("When streaming `n` needs to be 1", () => {
     expect(() => {
       const request: CompletionCreateParams = {

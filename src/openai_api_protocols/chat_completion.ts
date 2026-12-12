@@ -39,6 +39,7 @@ import {
   MessageOrderError,
   MultipleTextContentError,
   SeedTypeError,
+  CompletionCountError,
   StreamingCountError,
   SystemMessageOrderError,
   UnsupportedDetailError,
@@ -114,6 +115,7 @@ export interface ChatCompletionRequestBase {
 
   /**
    * How many chat completion choices to generate for each input message.
+   * Must be a positive integer when supplied. Streaming supports only one choice.
    */
   n?: number | null;
 
@@ -547,6 +549,9 @@ export function postInitAndCheckFields(
   }
 
   // 4. If streaming, n cannot be > 1, since we cannot manage multiple sequences at once
+  if (request.n != null && (!Number.isInteger(request.n) || request.n < 1)) {
+    throw new CompletionCountError();
+  }
   if (request.stream && request.n && request.n > 1) {
     throw new StreamingCountError();
   }

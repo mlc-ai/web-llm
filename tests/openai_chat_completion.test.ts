@@ -175,6 +175,29 @@ describe("Check chat completion unsupported requests", () => {
     );
   });
 
+  test.each([0, -1, 1.5, NaN, Infinity])(
+    "rejects invalid choice count %s",
+    (n) => {
+      expect(() =>
+        postInitAndCheckFields(
+          { messages: [{ role: "user", content: "hello" }], n },
+          "model",
+          ModelType.LLM,
+        ),
+      ).toThrow("positive integer");
+    },
+  );
+
+  test.each([null, 1, 2])("accepts choice count %s", (n) => {
+    expect(() =>
+      postInitAndCheckFields(
+        { messages: [{ role: "user", content: "hello" }], n },
+        "model",
+        ModelType.LLM,
+      ),
+    ).not.toThrow();
+  });
+
   test("When streaming `n` needs to be 1", () => {
     expect(() => {
       const request: ChatCompletionRequest = {

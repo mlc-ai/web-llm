@@ -414,6 +414,13 @@ export class ServiceWorkerInitializationError extends Error {
   }
 }
 
+export class CompletionCountError extends Error {
+  constructor() {
+    super("The number of choices (n) must be a positive integer.");
+    this.name = "CompletionCountError";
+  }
+}
+
 export class StreamingCountError extends Error {
   constructor() {
     super("When streaming, `n` cannot be > 1.");
