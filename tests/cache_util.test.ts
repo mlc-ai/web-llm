@@ -107,7 +107,7 @@ test("cache option helpers include scope only for tensor cache access", () => {
   });
 });
 
-test("deleteModelInCache clears tensors and tokenizer assets for indexeddb cache", async () => {
+test("deleteModelInCache clears tensors, their manifest, and tokenizer assets for indexeddb cache", async () => {
   const indexedConfig: AppConfig = {
     ...baseAppConfig,
     cacheBackend: "indexeddb",
@@ -128,6 +128,10 @@ test("deleteModelInCache clears tensors and tokenizer assets for indexeddb cache
   );
   expect(tvmMock.__cacheState.deletes).toEqual(
     expect.arrayContaining([
+      {
+        cache: "webllm/model",
+        url: "https://huggingface.co/mlc-ai/demo-model/resolve/main/tensor-cache.json",
+      },
       {
         cache: "webllm/model",
         url: "https://huggingface.co/mlc-ai/demo-model/resolve/main/tokenizer.model",
