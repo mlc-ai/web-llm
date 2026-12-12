@@ -10,6 +10,7 @@ import { cleanModelUrl } from "./support";
 import { ModelNotFoundError, UnsupportedTokenizerFilesError } from "./error";
 import { Tokenizer } from "@mlc-ai/web-tokenizers";
 import { ModelIntegrity, verifyIntegrity } from "./integrity";
+import { TENSOR_CACHE_MANIFEST_FILENAME } from "./artifact_manifest";
 
 type CacheScope = "webllm/model" | "webllm/config" | "webllm/wasm";
 type CacheOptions = Pick<
@@ -111,6 +112,9 @@ export async function deleteModelInCache(
   await tvmjs.deleteTensorCache(
     modelUrl,
     getTensorCacheAccessOptions("webllm/model", appConfig),
+  );
+  await modelCache.deleteInCache(
+    new URL(TENSOR_CACHE_MANIFEST_FILENAME, modelUrl).href,
   );
   await modelCache.deleteInCache(new URL("tokenizer.model", modelUrl).href);
   await modelCache.deleteInCache(new URL("tokenizer.json", modelUrl).href);
