@@ -120,6 +120,37 @@ test("ServiceWorker handler responds to keepAlive message", () => {
     uuid: "keep",
   });
   expect(onComplete).toHaveBeenCalledWith({ kind: "heartbeat", uuid: "keep" });
+  expect((handler as any).clientRegistry.has("keep")).toBe(false);
+});
+
+test("ServiceWorker handler postMessage cleans up clientRegistry only on terminal responses", () => {
+  const { handler } = createHandler();
+  const client = { postMessage: jest.fn() };
+  const registry = (handler as any).clientRegistry as Map<string, unknown>;
+  registry.set("init-uuid", client);
+  registry.set("return-uuid", client);
+  registry.set("throw-uuid", client);
+
+  handler.postMessage({
+    kind: "initProgressCallback",
+    uuid: "init-uuid",
+    content: { progress: 0.5, timeElapsed: 1, text: "Loading" },
+  });
+  expect(registry.has("init-uuid")).toBe(true);
+
+  handler.postMessage({
+    kind: "return",
+    uuid: "return-uuid",
+    content: null,
+  });
+  expect(registry.has("return-uuid")).toBe(false);
+
+  handler.postMessage({
+    kind: "throw",
+    uuid: "throw-uuid",
+    content: "error",
+  });
+  expect(registry.has("throw-uuid")).toBe(false);
 });
 
 test("ServiceWorker handler registers and handles messages during startup", async () => {

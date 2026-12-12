@@ -75,10 +75,12 @@ export class ServiceWorkerMLCEngineHandler extends WebWorkerMLCEngineHandler {
       const client = this.clientRegistry.get(message.uuid);
       client?.postMessage(message);
 
-      if (message.kind === "return" || message.kind === "throw") {
+      if (
+        message.kind === "return" ||
+        message.kind === "throw" ||
+        message.kind === "heartbeat"
+      ) {
         this.clientRegistry.delete(message.uuid);
-      } else {
-        // TODO(nestor): Delete clientRegistry after complete to avoid memory leak?
       }
     }
   }
