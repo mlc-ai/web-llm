@@ -36,6 +36,24 @@ describe("Check getTopLogprobs correctness", () => {
     }
   });
 
+  test("keeps late candidates when the leading probability rounds to one", () => {
+    const probs = new Float32Array([1 - 6e-9, 1e-9, 5e-9]);
+    expect(probs[0]).toBe(1);
+    expect(getTopProbs(2, probs)).toEqual([
+      [0, probs[0]],
+      [2, probs[2]],
+    ]);
+  });
+
+  test("ranks a small tail above masked tokens after float32 rounding", () => {
+    const probs = new Float32Array([0.5, 0.5 - 1e-8, 0, 1e-8]);
+    expect(getTopProbs(3, probs)).toEqual([
+      [0, probs[0]],
+      [1, probs[1]],
+      [3, probs[3]],
+    ]);
+  });
+
   test("Zero top_logprobs", () => {
     const logitsOnCPUArray = new Float32Array([
       0.05, 0.15, 0.3, 0.16, 0.04, 0.2, 0.1,

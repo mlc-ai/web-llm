@@ -42,8 +42,8 @@ export function getTopProbs(
     top_probs.push([-1, -1.0]);
   }
 
-  let sum_prob = 0.0;
-  // Selection argsort.
+  // Scan the whole vocabulary. Float32 probabilities can sum to one
+  // before the last nonzero token, so the sum cannot bound the remaining tail.
   for (let p = 0; p < ndata; p++) {
     let i = num_top_probs - 1;
     for (; i >= 0; --i) {
@@ -57,12 +57,6 @@ export function getTopProbs(
     }
     if (i !== num_top_probs - 1) {
       top_probs[i + 1] = [p, p_prob[p]];
-    }
-
-    // Early exit
-    sum_prob += p_prob[p];
-    if (1 - sum_prob <= top_probs[num_top_probs - 1][1]) {
-      break;
     }
   }
   return top_probs;
