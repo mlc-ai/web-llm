@@ -110,9 +110,6 @@ function createPipeline(): PipelineLike {
   } as any;
   pipeline["config"] = {} as any;
   pipeline["outputIds"] = [];
-  pipeline["detokenizer"] = new IncrementalDetokenizer((ids) =>
-    pipeline["tokenizer"].decode(ids),
-  );
   pipeline["appearedTokensFreq"] = new Map<number, number>();
   pipeline["stopTokens"] = [];
   pipeline["stopStr"] = [];
@@ -381,6 +378,24 @@ test("commitSampledStep records a reversible text rewrite", () => {
   expect(committed.textPrefixLength).toBe(3);
   expect(committed.textDelta).toBe("\u00e9");
   expect(committed.outputMessage).toBe("caf\u00e9");
+});
+
+test("commitSampledStep checks stop strings in the prefilled assistant prefix", () => {
+  const pipeline = createPipeline();
+  const pieces = ["<think>", "\n\n", "</think>\n\n", "answer"];
+  pipeline["tokenizer"].decode = jest.fn((ids: Int32Array) =>
+    Array.from(ids, (id) => pieces[id]).join(""),
+  );
+  pipeline["outputIds"] = [0, 1, 2];
+  for (const token of pipeline["outputIds"])
+    pipeline["detokenizer"].push(token);
+
+  const result = pipeline.commitSampledStep(
+    { source: "prefill", tokenId: 3, globalTokenPos: 4 },
+    { stop: ["<think>"] },
+  );
+  expect(result.stopped).toBe(true);
+  expect(result.outputMessage).toBe("");
 });
 
 test("processNextToken respects max_tokens and updates token frequency", () => {

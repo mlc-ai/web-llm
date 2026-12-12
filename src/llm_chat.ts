@@ -1480,14 +1480,15 @@ export class LLMChatPipeline {
       this.detokenizer.push(nextToken);
     }
 
-    // Stop condition 2: stop string; update `this.outputMessage` subsequently.
-    // Earlier steps found no stop string, so one can only end in the text this
-    // token changed.
+    // An inserted assistant prefix has not been checked until the first token.
     let outputMessage = this.detokenizer.text;
+    const checkedLength = Math.min(
+      this.outputMessage.length,
+      this.detokenizer.unchangedLength,
+    );
     const searchFrom = Math.max(
       0,
-      this.detokenizer.unchangedLength -
-        Math.max(0, ...stopStrs.map((stopStr) => stopStr.length)),
+      checkedLength - Math.max(0, ...stopStrs.map((stopStr) => stopStr.length)),
     );
 
     let stopPos = -1;
