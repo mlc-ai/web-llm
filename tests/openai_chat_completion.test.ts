@@ -190,6 +190,20 @@ describe("Check chat completion unsupported requests", () => {
     }).toThrow("When streaming, `n` cannot be > 1.");
   });
 
+  test.each([0, -1, 1.5, NaN])("`n` must be a positive integer: %p", (n) => {
+    expect(() => {
+      const request: ChatCompletionRequest = {
+        n,
+        messages: [{ role: "user", content: "Hello! " }],
+      };
+      postInitAndCheckFields(
+        request,
+        "Llama-3.1-8B-Instruct-q4f32_1-MLC",
+        ModelType.LLM,
+      );
+    }).toThrow("`n` should be a positive integer, but got");
+  });
+
   test("Non-integer seed", () => {
     expect(() => {
       const request: ChatCompletionRequest = {
