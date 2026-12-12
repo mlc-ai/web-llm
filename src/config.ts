@@ -26,7 +26,13 @@ export interface ConvTemplateConfig {
   stop_token_ids: Array<number>;
   add_role_after_system_message?: boolean;
   render_empty_system_message?: boolean;
-  reasoning_history_style?: "default" | "lfm3";
+  reasoning_history_style?:
+    | "default"
+    | "qwen3_6"
+    | "qwen3_8"
+    | "gemma4"
+    | "lfm3";
+  qwen3_8_reasoning_effort?: "xhigh" | "medium" | "low" | "none";
 }
 
 /**
@@ -98,6 +104,8 @@ export interface ChatConfig {
   attention_sink_size: number;
   // RNNState settings (for hybrid/recurrent models). If unspecified, runtime picks a safe default.
   max_history_size?: number;
+  /** Run a short prefill and decode during load to initialize GPU workspace. Defaults to true. */
+  warmup_on_load?: boolean;
   // Fields below can be swapped per-generation via `GenerationConfig`
   // Fields only used in MLC
   repetition_penalty: number;
@@ -968,6 +976,34 @@ export const prebuiltAppConfig: AppConfig = {
       overrides: {
         context_window_size: 4096,
         sliding_window_size: -1,
+      },
+    },
+    // SmolLM3
+    {
+      model: "https://huggingface.co/mlc-ai/SmolLM3-3B-q4f16_1-MLC",
+      model_id: "SmolLM3-3B-q4f16_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/SmolLM3-3B-q4f16_1_cs1k-webgpu.wasm",
+      vram_required_MB: 2053.32,
+      low_resource_required: false,
+      required_features: ["shader-f16"],
+      overrides: {
+        context_window_size: 4096,
+      },
+    },
+    {
+      model: "https://huggingface.co/mlc-ai/SmolLM3-3B-q4f32_1-MLC",
+      model_id: "SmolLM3-3B-q4f32_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/SmolLM3-3B-q4f32_1_cs1k-webgpu.wasm",
+      vram_required_MB: 2589.38,
+      low_resource_required: false,
+      overrides: {
+        context_window_size: 4096,
       },
     },
     // SmolLM2
@@ -2103,6 +2139,93 @@ export const prebuiltAppConfig: AppConfig = {
       low_resource_required: true,
       overrides: {
         context_window_size: 4096,
+      },
+    },
+    // MiniCPM5
+    {
+      model: "https://huggingface.co/mlc-ai/MiniCPM5-2B-q4f16_1-MLC",
+      model_id: "MiniCPM5-2B-q4f16_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/MiniCPM5-2B-q4f16_1_cs1k-webgpu.wasm",
+      vram_required_MB: 1586.33,
+      low_resource_required: false,
+      required_features: ["shader-f16"],
+      overrides: {
+        context_window_size: 4096,
+      },
+    },
+    {
+      model: "https://huggingface.co/mlc-ai/MiniCPM5-2B-q4f32_1-MLC",
+      model_id: "MiniCPM5-2B-q4f32_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/MiniCPM5-2B-q4f32_1_cs1k-webgpu.wasm",
+      vram_required_MB: 1940.66,
+      low_resource_required: false,
+      overrides: {
+        context_window_size: 4096,
+      },
+    },
+    // LFM2.5
+    {
+      model: "https://huggingface.co/mlc-ai/LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+      model_id: "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/LFM2.5-1.2B-Instruct-q4f16_1_cs1k-webgpu.wasm",
+      vram_required_MB: 1001.09,
+      low_resource_required: true,
+      required_features: ["shader-f16"],
+      overrides: {
+        context_window_size: 4096,
+        max_history_size: 1,
+      },
+    },
+    {
+      model: "https://huggingface.co/mlc-ai/LFM2.5-1.2B-Instruct-q4f32_1-MLC",
+      model_id: "LFM2.5-1.2B-Instruct-q4f32_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/LFM2.5-1.2B-Instruct-q4f32_1_cs1k-webgpu.wasm",
+      vram_required_MB: 1172.18,
+      low_resource_required: true,
+      overrides: {
+        context_window_size: 4096,
+        max_history_size: 1,
+      },
+    },
+    {
+      model: "https://huggingface.co/mlc-ai/LFM2.5-350M-q4f16_1-MLC",
+      model_id: "LFM2.5-350M-q4f16_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/LFM2.5-350M-q4f16_1_cs1k-webgpu.wasm",
+      vram_required_MB: 532.3,
+      low_resource_required: true,
+      required_features: ["shader-f16"],
+      overrides: {
+        context_window_size: 4096,
+        max_history_size: 1,
+      },
+    },
+    {
+      model: "https://huggingface.co/mlc-ai/LFM2.5-350M-q4f32_1-MLC",
+      model_id: "LFM2.5-350M-q4f32_1-MLC",
+      model_lib:
+        modelLibURLPrefix +
+        modelVersion +
+        "/LFM2.5-350M-q4f32_1_cs1k-webgpu.wasm",
+      vram_required_MB: 631.59,
+      low_resource_required: true,
+      overrides: {
+        context_window_size: 4096,
+        max_history_size: 1,
       },
     },
     // BELOW ARE MODELS OF OLDER VERSIONS OR NOT AS PRACTICAL

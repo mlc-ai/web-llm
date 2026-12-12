@@ -535,7 +535,18 @@ export class MLCEngine implements MLCEngineInterface {
         },
       );
     }
-    await newPipeline.asyncLoadWebGPUPipelines();
+    try {
+      await newPipeline.asyncLoadWebGPUPipelines();
+      if (
+        modelRecord.model_type !== ModelType.embedding &&
+        curModelConfig.warmup_on_load !== false
+      ) {
+        await (newPipeline as LLMChatPipeline).warmUp();
+      }
+    } catch (error) {
+      newPipeline.dispose();
+      throw error;
+    }
     this.loadedModelIdToPipeline.set(modelId, newPipeline);
     this.loadedModelIdToLock.set(modelId, new CustomLock());
 
@@ -1542,6 +1553,23 @@ export class MLCEngine implements MLCEngineInterface {
     return selectedPipeline.getMessage();
   }
 
+  async tokenize(text: string, modelId?: string): Promise<Int32Array> {
+    return this.getTokenizer("tokenize", modelId).encode(text);
+  }
+
+  async decodeTokens(ids: Int32Array, modelId?: string): Promise<string> {
+    return this.getTokenizer("decodeTokens", modelId).decode(ids);
+  }
+
+  private getTokenizer(requestName: string, modelId?: string) {
+    const selectedModelId = getModelIdToUse(
+      Array.from(this.loadedModelIdToPipeline.keys()),
+      modelId,
+      requestName,
+    );
+    return this.loadedModelIdToPipeline.get(selectedModelId)!.getTokenizer();
+  }
+
   async runtimeStatsText(modelId?: string): Promise<string> {
     log.warn(
       "WARNING: `runtimeStatsText()` will soon be deprecated. " +
@@ -1620,8 +1648,6 @@ export class MLCEngine implements MLCEngineInterface {
       );
       const previousFinishReason = pipeline.getFinishReason();
       if (
-        // Historical reasoning is replaced in LFM3 prompts, so rebuild the cache.
-        newConv.config.reasoning_history_style === "lfm3" ||
         !reuseKVCache ||
         previousFinishReason === "abort" ||
         previousFinishReason === "length" ||

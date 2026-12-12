@@ -31,6 +31,22 @@ export type ArtifactPromptSegment =
   | ChatCompletionContentPartImage
   | ChatCompletionContentPartInputAudio;
 
+function pythonTrim(value: string): string {
+  return value.replace(
+    // eslint-disable-next-line no-control-regex -- Python also trims U+001C through U+001F.
+    /^[\p{White_Space}\u001c-\u001f]+|[\p{White_Space}\u001c-\u001f]+$/gu,
+    "",
+  );
+}
+
+const qwen38Instructions = {
+  xhigh:
+    "Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.",
+  medium: "",
+  low: "Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.",
+  none: "",
+};
+
 /**
  * Helper to keep track of history conversations.
  */
@@ -69,8 +85,36 @@ export class Conversation {
   }
 
   private getSystemPrompt(): string {
-    const systemMessage =
+    let systemMessage =
       this.override_system_message ?? this.config.system_message;
+    if (this.config.reasoning_history_style === "qwen3_6") {
+      systemMessage = pythonTrim(systemMessage);
+      // An explicitly supplied empty system turn is rendered by the HF template.
+      if (
+        systemMessage === "" &&
+        this.override_system_message === undefined &&
+        this.config.render_empty_system_message === false
+      )
+        return "";
+      return this.config.system_template.replace(
+        MessagePlaceholders.system,
+        () => systemMessage,
+      );
+    }
+    if (this.config.reasoning_history_style === "qwen3_8") {
+      const effort = this.config.qwen3_8_reasoning_effort ?? "xhigh";
+      if (!Object.hasOwn(qwen38Instructions, effort)) {
+        throw new Error("Unsupported Qwen3.8 template reasoning effort");
+      }
+      systemMessage = [qwen38Instructions[effort], pythonTrim(systemMessage)]
+        .filter((part) => part !== "")
+        .join("\n\n");
+      if (systemMessage === "") return "";
+      return this.config.system_template.replace(
+        MessagePlaceholders.system,
+        () => systemMessage,
+      );
+    }
     if (
       systemMessage === "" &&
       this.config.render_empty_system_message === false
@@ -89,12 +133,90 @@ export class Conversation {
     );
   }
 
+  private getGemma4Prompt(addSystem: boolean, startPos: number): string[] {
+    const { roles, seps, role_templates, role_content_sep, role_empty_sep } =
+      this.config;
+    const header = this.messages.at(-1);
+    if (
+      header?.[0] !== Role.assistant ||
+      header[2] !== undefined ||
+      this.messages.at(-2)?.[0] !== Role.user ||
+      this.use_function_calling ||
+      seps.length === 0
+    ) {
+      throw new Error(
+        "Gemma 4 text chat requires a final user turn and reply header.",
+      );
+    }
+    let result = "";
+    if (addSystem) {
+      const system = pythonTrim(
+        this.override_system_message ?? this.config.system_message,
+      );
+      if (
+        system !== "" ||
+        this.override_system_message !== undefined ||
+        this.config.render_empty_system_message !== false
+      ) {
+        result += this.config.system_template.replace(
+          MessagePlaceholders.system,
+          () => system,
+        );
+      }
+    }
+    for (let i = startPos; i < this.messages.length - 1; ++i) {
+      const [role, , content] = this.messages[i];
+      if (
+        (role !== Role.user && role !== Role.assistant) ||
+        typeof content !== "string"
+      ) {
+        throw new Error(
+          "Gemma 4 large templates support plain text chat only.",
+        );
+      }
+      const assistant = role === Role.assistant;
+      if (
+        !assistant ||
+        i === startPos ||
+        this.messages[i - 1][0] !== Role.assistant
+      ) {
+        result += roles[role] + (role_content_sep ?? "");
+      }
+      const text = pythonTrim(
+        assistant
+          ? content
+              .split("<channel|>")
+              .map((part) => part.split("<|channel>")[0])
+              .join("")
+          : content,
+      );
+      const placeholder = assistant
+        ? MessagePlaceholders.assistant
+        : MessagePlaceholders.user;
+      result += (role_templates?.[role] ?? placeholder).replace(
+        placeholder,
+        () => text,
+      );
+      if (
+        !assistant ||
+        i === this.messages.length - 2 ||
+        this.messages[i + 1][0] !== Role.assistant
+      ) {
+        result += seps[assistant && seps.length === 2 ? 1 : 0];
+      }
+    }
+    return [result + roles.assistant + (role_empty_sep ?? "")];
+  }
+
   // TODO: Consider rewriting this method, a bit messy.
   private getPromptArrayInternal(
     addSystem: boolean,
     startPos: number,
     config?: ChatConfig,
   ): Array<string | Array<string | ImageURL>> {
+    if (this.config.reasoning_history_style === "gemma4") {
+      return this.getGemma4Prompt(addSystem, startPos);
+    }
     if (this.config.seps.length == 0) {
       throw Error("Need seps to work");
     }
@@ -178,17 +300,19 @@ export class Conversation {
         const template = this.config.role_templates[role];
         const placeholder =
           MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders];
-        message_str =
-          this.config.reasoning_history_style === "lfm3"
-            ? template?.replace(placeholder, () => textContentPart)
-            : template?.replace(placeholder, textContentPart);
+        const style = this.config.reasoning_history_style;
+        const preserveTemplateText =
+          style === "qwen3_8" || style === "qwen3_6" || style === "lfm3";
+        message_str = preserveTemplateText
+          ? template?.replace(placeholder, () => textContentPart)
+          : template?.replace(placeholder, textContentPart);
         if (this.use_function_calling && this.function_string !== "") {
           message_str = message_str?.replace(
             MessagePlaceholders.function,
             this.function_string,
           );
         }
-        if (this.config.reasoning_history_style !== "lfm3") {
+        if (!preserveTemplateText) {
           message_str = message_str?.replace(MessagePlaceholders.function, "");
         }
       }
@@ -293,6 +417,9 @@ export class Conversation {
     addSystem: boolean,
     startPos: number,
   ): ArtifactPromptSegment[] {
+    if (this.config.reasoning_history_style === "gemma4") {
+      return this.getGemma4Prompt(addSystem, startPos);
+    }
     if (this.config.seps.length === 0) {
       throw new Error("Need seps to work");
     }
@@ -491,6 +618,17 @@ export class Conversation {
       throw Error("Role is not supported: " + role);
     }
     const role_name_str = role_name ? role_name : this.config.roles[role];
+    if (
+      this.config.reasoning_history_style === "qwen3_8" ||
+      this.config.reasoning_history_style === "qwen3_6"
+    ) {
+      if (typeof message !== "string" || role_name !== undefined) {
+        throw new Error(
+          "Qwen templates support plain text chat without participant names.",
+        );
+      }
+      if (role !== Role.assistant) message = pythonTrim(message);
+    }
     this.messages.push([role, role_name_str, message]);
   }
 
@@ -557,7 +695,26 @@ export function compareConversationObject(
   convA: Conversation,
   convB: Conversation,
 ): boolean {
+  // Rebuild history for templates that rewrite previously generated reasoning.
+  if (
+    convA.config.reasoning_history_style === "gemma4" ||
+    convB.config.reasoning_history_style === "gemma4" ||
+    convA.config.reasoning_history_style === "lfm3" ||
+    convB.config.reasoning_history_style === "lfm3"
+  ) {
+    return false;
+  }
+
   // NOTE: Update this function whenever a new state is introduced to `Conversation`.
+  // Qwen3.8 history uses structured reasoning, which is not represented by the
+  // raw generated reply cached here. Rebuild from caller history each request.
+  if (
+    convA.config.reasoning_history_style === "qwen3_8" ||
+    convB.config.reasoning_history_style === "qwen3_8" ||
+    convA.config.reasoning_history_style === "qwen3_6" ||
+    convB.config.reasoning_history_style === "qwen3_6"
+  )
+    return false;
   // Check the easy ones first
   if (
     convA.function_string !== convB.function_string ||
@@ -682,6 +839,73 @@ export function getConversationFromChatCompletionRequest(
     config.conv_config,
   );
 
+  const isQwen38 = conversation.config.reasoning_history_style === "qwen3_8";
+  const isQwen36 = conversation.config.reasoning_history_style === "qwen3_6";
+  if (isQwen38 || isQwen36) {
+    const raw = request as unknown as Record<string, unknown>;
+    const extra = request.extra_body as Record<string, unknown> | undefined;
+    if (extra != null && (typeof extra !== "object" || Array.isArray(extra))) {
+      throw new Error("Qwen template extra_body must be an object or null.");
+    }
+    if (
+      ["enable_thinking", "reasoning_effort", "preserve_thinking"].some(
+        (key) =>
+          Object.hasOwn(raw, key) ||
+          (extra != null && Object.hasOwn(extra, key)),
+      )
+    ) {
+      throw new Error(
+        "Qwen uses static templates to select thinking and reasoning effort.",
+      );
+    }
+    if (
+      request.tools != null ||
+      request.tool_choice != null ||
+      request.messages.at(-1)?.role !== "user" ||
+      request.messages.some((message, index) => {
+        const m = message as unknown as Record<string, unknown>;
+        return (
+          typeof message.content !== "string" ||
+          !(
+            message.role === "user" ||
+            message.role === "assistant" ||
+            (index === 0 && message.role === "system")
+          ) ||
+          Object.hasOwn(m, "name") ||
+          Object.hasOwn(m, "tool_calls") ||
+          Object.hasOwn(m, "tool_call_id") ||
+          (Object.hasOwn(m, "reasoning_content") &&
+            (message.role !== "assistant" ||
+              typeof m.reasoning_content !== "string")) ||
+          (message.role === "user" &&
+            pythonTrim(message.content).startsWith("<tool_response>") &&
+            pythonTrim(message.content).endsWith("</tool_response>"))
+        );
+      })
+    ) {
+      throw new Error(
+        "Qwen templates support plain text chat ending in a user message, without tools or names.",
+      );
+    }
+  }
+  if (conversation.config.reasoning_history_style === "gemma4") {
+    if (
+      request.tools != null ||
+      (request.tool_choice != null && request.tool_choice !== "auto") ||
+      request.extra_body?.enable_thinking != null ||
+      request.messages.at(-1)?.role !== "user" ||
+      request.messages.some(
+        (message) =>
+          typeof message.content !== "string" ||
+          message.role === "tool" ||
+          ("tool_calls" in message && message.tool_calls != null),
+      )
+    ) {
+      throw new Error(
+        "Gemma 4 large templates support plain text chat and use a static thinking mode.",
+      );
+    }
+  }
   const isLfm3 = conversation.config.reasoning_history_style === "lfm3";
   if (isLfm3) {
     if (request.extra_body?.enable_thinking != null) {
@@ -741,15 +965,28 @@ export function getConversationFromChatCompletionRequest(
         throw new ContentTypeError(message.role + "'s message");
       }
       let content = message.content;
+      if (isQwen38) {
+        content =
+          "<think>\n" +
+          pythonTrim(message.reasoning_content ?? "") +
+          "\n</think>\n\n" +
+          pythonTrim(content);
+      }
+      if (isQwen36) {
+        content = pythonTrim(content);
+        if (
+          message.reasoning_content === undefined &&
+          content.includes("</think>")
+        ) {
+          content = content
+            .slice(content.lastIndexOf("</think>") + "</think>".length)
+            .replace(/^\n+/, "");
+        }
+      }
       if (isLfm3) {
         const close = content.lastIndexOf("</think>");
         if (close !== -1) {
-          // Match Python str.strip used by the source chat template.
-          content = content.slice(close + "</think>".length).replace(
-            // eslint-disable-next-line no-control-regex -- Match Python whitespace exactly.
-            /^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g,
-            "",
-          );
+          content = pythonTrim(content.slice(close + "</think>".length));
         }
         content = "<think></think>" + content;
       }
