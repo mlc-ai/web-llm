@@ -53,16 +53,9 @@ with 3,584-wide embeddings. The three components need matching 7B weights.
 Convert the FP32 Thinker with `--encode-format raw` for direct GPU upload. Its
 largest weight buffer requires 2,179,989,504 bytes.
 
-## Numerical scope
-
-The fixed 3B text and synthetic-audio probes produced 125 and 166 reference codec
-tokens respectively, both with natural EOS. Their composed waveforms exceeded
-the strict pointwise gate at 9 of 60,000 and 41 of 79,680 samples respectively
-(maximum absolute errors 0.000557 and 0.001775; RMSE 0.00000801 and 0.00001728).
-This is a component integration example, not an audio-quality benchmark.
-Sampling uses temperature 0.9, top-k 40, top-p 0.8 and repetition penalty 1.05.
-Equal-score ties use token-ID order; floating-point filtering near boundaries can
-differ from HF. The example uses fresh randomness rather than fixture uniforms.
+The example samples with temperature 0.9, top-k 40, top-p 0.8 and a
+repetition penalty of 1.05. The 7B FP32 variant requires a runtime with
+[large raw tensor uploads](https://github.com/apache/tvm/pull/21003).
 
 ## Source of truth
 

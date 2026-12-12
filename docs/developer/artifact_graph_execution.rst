@@ -247,13 +247,8 @@ differ from HF.
 Codec PAD/EOS stop generation and are stripped; unsupported codec IDs reject.
 A cap-limited result is bounded output and does not establish natural EOS.
 
-The verified completed-answer fixture uses captured FP32 Chrome Thinker states
-and matches all 125 HF codec IDs and natural EOS. FP16 Thinker hidden-state
-parity is not established by token agreement. The full 60,000-sample waveform
-experiment has RMSE 8.01e-6 and maximum absolute error 5.57e-4; nine samples exceed
-the predeclared pointwise tolerance. That composed waveform gate remains failed,
-separate from the passing codec comparison. One independent ASR smoke check
-recovers the expected sentence; it is not a speech-quality benchmark.
+Codec-token agreement does not establish numerical agreement in Thinker
+hidden states or the decoded waveform.
 
 Text and audio to speech
 ------------------------
