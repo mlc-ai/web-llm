@@ -128,7 +128,7 @@ export class WebWorkerMLCEngineHandler {
       };
       this.postMessage(msg);
     } catch (err) {
-      const errStr = (err as object).toString();
+      const errStr = String(err);
       const msg: WorkerResponse = {
         kind: "throw",
         uuid: uuid,
