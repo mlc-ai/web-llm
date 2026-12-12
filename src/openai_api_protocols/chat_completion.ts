@@ -282,7 +282,8 @@ export interface ChatCompletionRequestBase {
      * If set to false, prepend a "<think>\n\n</think>\n\n" to the response, preventing the
      * model from generating thinking tokens. If set to true or undefined, does nothing.
      *
-     * @note Currently only allowed to be used for Qwen3 models, though not explicitly checked.
+     * @note Currently only allowed to be used for Qwen3 and MiniCPM5 models, though not explicitly
+     * checked.
      */
     enable_thinking?: boolean | null;
 
@@ -825,6 +826,9 @@ export interface ChatCompletionUserMessageParam {
 }
 
 export interface ChatCompletionAssistantMessageParam {
+  /** Structured reasoning: Qwen3.8 preserves it; Qwen3.6 omits historical reasoning. */
+  reasoning_content?: string;
+
   /**
    * The role of the messages author, in this case `assistant`.
    */

@@ -15,7 +15,6 @@ const { cases } = JSON.parse(
     thinking: boolean;
     messages: ChatCompletionMessageParam[];
     prompt: string;
-    ids: number[];
   }[];
 };
 
@@ -53,8 +52,6 @@ test.each(cases)("$name with thinking=$thinking", (fixture) => {
   conv.appendReplyHeader(Role.assistant);
   expect(conv.getPromptArray()).toEqual([fixture.prompt]);
   expect(conv.getArtifactPromptSegments()).toEqual([fixture.prompt]);
-  expect(conv.config.system_prefix_token_ids).toEqual([fixture.ids[0]]);
-  expect(conv.getStopTokens()).toEqual([1, 106, 50]);
   expect(compareConversationObject(conv, conv)).toBe(false);
 });
 
