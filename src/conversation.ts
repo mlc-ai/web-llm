@@ -121,6 +121,12 @@ export class Conversation {
     ) {
       return "";
     }
+    if (this.config.reasoning_history_style === "lfm3") {
+      return this.config.system_template.replace(
+        MessagePlaceholders.system,
+        () => systemMessage,
+      );
+    }
     return this.config.system_template.replace(
       MessagePlaceholders.system,
       systemMessage,
@@ -294,21 +300,19 @@ export class Conversation {
         const template = this.config.role_templates[role];
         const placeholder =
           MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders];
-        message_str =
-          this.config.reasoning_history_style === "qwen3_8" ||
-          this.config.reasoning_history_style === "qwen3_6"
-            ? template?.replace(placeholder, () => textContentPart)
-            : template?.replace(placeholder, textContentPart);
+        const style = this.config.reasoning_history_style;
+        const preserveTemplateText =
+          style === "qwen3_8" || style === "qwen3_6" || style === "lfm3";
+        message_str = preserveTemplateText
+          ? template?.replace(placeholder, () => textContentPart)
+          : template?.replace(placeholder, textContentPart);
         if (this.use_function_calling && this.function_string !== "") {
           message_str = message_str?.replace(
             MessagePlaceholders.function,
             this.function_string,
           );
         }
-        if (
-          this.config.reasoning_history_style !== "qwen3_8" &&
-          this.config.reasoning_history_style !== "qwen3_6"
-        ) {
+        if (!preserveTemplateText) {
           message_str = message_str?.replace(MessagePlaceholders.function, "");
         }
       }
@@ -691,11 +695,12 @@ export function compareConversationObject(
   convA: Conversation,
   convB: Conversation,
 ): boolean {
-  // The previous prefill used a reply header and may contain raw reasoning.
-  // Rebuild Gemma 4 history with the canonical rendering on the next request.
+  // Rebuild history for templates that rewrite previously generated reasoning.
   if (
     convA.config.reasoning_history_style === "gemma4" ||
-    convB.config.reasoning_history_style === "gemma4"
+    convB.config.reasoning_history_style === "gemma4" ||
+    convA.config.reasoning_history_style === "lfm3" ||
+    convB.config.reasoning_history_style === "lfm3"
   ) {
     return false;
   }
@@ -901,6 +906,33 @@ export function getConversationFromChatCompletionRequest(
       );
     }
   }
+  const isLfm3 = conversation.config.reasoning_history_style === "lfm3";
+  if (isLfm3) {
+    if (request.extra_body?.enable_thinking != null) {
+      throw new Error(
+        "LFM3 uses the lfm3 or lfm3_nothink template to select thinking mode.",
+      );
+    }
+    if (
+      request.tools != null ||
+      request.messages.at(-1)?.role !== "user" ||
+      request.messages.some(
+        (message, index) =>
+          typeof message.content !== "string" ||
+          !(
+            message.role === "user" ||
+            message.role === "assistant" ||
+            (index === 0 && message.role === "system")
+          ) ||
+          ("name" in message && message.name != null) ||
+          ("tool_calls" in message && message.tool_calls != null),
+      )
+    ) {
+      throw new Error(
+        "LFM3 supports plain text chat ending in a user message.",
+      );
+    }
+  }
 
   // 1. Populate function-calling-related fields
   // TODO: either remove these or support gorilla-like function calling models.
@@ -950,6 +982,13 @@ export function getConversationFromChatCompletionRequest(
             .slice(content.lastIndexOf("</think>") + "</think>".length)
             .replace(/^\n+/, "");
         }
+      }
+      if (isLfm3) {
+        const close = content.lastIndexOf("</think>");
+        if (close !== -1) {
+          content = pythonTrim(content.slice(close + "</think>".length));
+        }
+        content = "<think></think>" + content;
       }
       conversation.appendMessage(Role.assistant, content, message.name);
     } else if (message.role === "tool") {
