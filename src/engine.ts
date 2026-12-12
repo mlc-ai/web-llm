@@ -534,6 +534,14 @@ export class MLCEngine implements MLCEngineInterface {
       await newPipeline.asyncLoadWebGPUPipelines();
       checkAborted();
       if (deviceLostInReload) throw new DeviceLostError();
+      if (
+        modelRecord.model_type !== ModelType.embedding &&
+        curModelConfig.warmup_on_load !== false
+      ) {
+        await (newPipeline as LLMChatPipeline).warmUp();
+        checkAborted();
+        if (deviceLostInReload) throw new DeviceLostError();
+      }
       // Transfer ownership only after every asynchronous initialization step succeeds.
       this.loadedModelIdToPipeline.set(modelId, newPipeline);
       this.loadedModelIdToLock.set(modelId, new CustomLock());
@@ -1579,6 +1587,23 @@ export class MLCEngine implements MLCEngineInterface {
   async getMessage(modelId?: string): Promise<string> {
     const [, selectedPipeline] = this.getLLMStates("getMessage", modelId);
     return selectedPipeline.getMessage();
+  }
+
+  async tokenize(text: string, modelId?: string): Promise<Int32Array> {
+    return this.getTokenizer("tokenize", modelId).encode(text);
+  }
+
+  async decodeTokens(ids: Int32Array, modelId?: string): Promise<string> {
+    return this.getTokenizer("decodeTokens", modelId).decode(ids);
+  }
+
+  private getTokenizer(requestName: string, modelId?: string) {
+    const selectedModelId = getModelIdToUse(
+      Array.from(this.loadedModelIdToPipeline.keys()),
+      modelId,
+      requestName,
+    );
+    return this.loadedModelIdToPipeline.get(selectedModelId)!.getTokenizer();
   }
 
   async runtimeStatsText(modelId?: string): Promise<string> {

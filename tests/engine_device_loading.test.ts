@@ -205,12 +205,29 @@ test("cache abort uses the captured signal and releases resources once", async (
   expect(Pipeline).not.toHaveBeenCalled();
 });
 
-test("pipeline initialization failure disposes its owned resources once", async () => {
+test.each(["asyncLoadWebGPUPipelines", "warmUp"] as const)(
+  "disposes pipeline resources once when %s fails",
+  async (step) => {
+    const f = fixture();
+    const failure = new Error("pipeline initialization failed");
+    f.pipeline[step].mockRejectedValue(failure);
+    await expect(f.engine.reload("test")).rejects.toBe(failure);
+    expect(f.pipeline.dispose).toHaveBeenCalledTimes(1);
+    expect(f.runtime.dispose).toHaveBeenCalledTimes(1);
+    expect(f.tokenizer.dispose).toHaveBeenCalledTimes(1);
+    expect(f.device.destroy).toHaveBeenCalledTimes(1);
+  },
+);
+
+test("unload during warmup disposes the unregistered pipeline", async () => {
   const f = fixture();
-  f.pipeline.asyncLoadWebGPUPipelines.mockRejectedValue(
-    new Error("shader failure"),
-  );
-  await expect(f.engine.reload("test")).rejects.toThrow("shader failure");
+  const warmup = deferred<void>();
+  f.pipeline.warmUp.mockReturnValue(warmup.promise);
+  const loading = f.engine.reload("test");
+  await until(() => f.pipeline.warmUp.mock.calls.length > 0);
+  await f.engine.unload();
+  warmup.resolve();
+  await loading;
   expect(f.pipeline.dispose).toHaveBeenCalledTimes(1);
   expect(f.runtime.dispose).toHaveBeenCalledTimes(1);
   expect(f.tokenizer.dispose).toHaveBeenCalledTimes(1);

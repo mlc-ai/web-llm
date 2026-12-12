@@ -9,6 +9,7 @@ import {
   ArtifactPromptSegment,
 } from "./conversation";
 import { decodeAudioInput } from "./audio";
+import { IncrementalDetokenizer } from "./detokenizer";
 import {
   ModelPackageManifest,
   parseCompiledProgramArtifact,
@@ -179,9 +180,9 @@ export interface ReplayedGenerationToken {
   rngState?: unknown;
 }
 
-function commonPrefixLength(lhs: string, rhs: string): number {
+function commonPrefixLength(lhs: string, rhs: string, from = 0): number {
   const limit = Math.min(lhs.length, rhs.length);
-  let prefixLength = 0;
+  let prefixLength = Math.min(from, limit);
   while (prefixLength < limit && lhs[prefixLength] === rhs[prefixLength]) {
     prefixLength++;
   }
@@ -250,6 +251,9 @@ export class LLMChatPipeline {
   // states
   private outputMessage = "";
   private outputIds: Array<number> = [];
+  private detokenizer = new IncrementalDetokenizer((ids) =>
+    this.tokenizer.decode(ids),
+  );
   private stopTriggered = false;
   private finishReason: ChatCompletionFinishReason | undefined = undefined;
   // frequency of appeared token ids till now (refresh after PrefillStep); token_id mapped to freq
@@ -723,6 +727,10 @@ export class LLMChatPipeline {
     tvm.endScope();
   }
 
+  getTokenizer(): Tokenizer {
+    return this.tokenizer;
+  }
+
   dispose() {
     // TODO: Do we need to dispose all PackedFuncs here?
     this.grammarMatcher?.dispose();
@@ -965,6 +973,7 @@ export class LLMChatPipeline {
 
   private resetGenerationRoundState(): void {
     this.outputIds = [];
+    this.detokenizer.reset();
     this.appearedTokensFreq.clear();
     this.outputMessage = "";
     this.tokenLogprobArray = [];
@@ -1232,6 +1241,7 @@ export class LLMChatPipeline {
           this.tokenizer.encode(emptyThinkingBlockStr),
         );
         this.outputIds.push(...encoded);
+        for (const token of encoded) this.detokenizer.push(token);
         assistantPrefixTokenIds.push(...encoded);
         conversation.appendEmptyThinkingReplyHeader(
           Role.assistant,
@@ -1467,15 +1477,26 @@ export class LLMChatPipeline {
       } else {
         this.appearedTokensFreq.set(nextToken, 1);
       }
+      this.detokenizer.push(nextToken);
     }
 
-    // Stop condition 2: stop string; update `this.outputMessage` subsequently
-    let outputMessage = this.tokenizer.decode(new Int32Array(this.outputIds));
+    // An inserted assistant prefix has not been checked until the first token.
+    let outputMessage = this.detokenizer.text;
+    const checkedLength = Math.min(
+      this.outputMessage.length,
+      this.detokenizer.unchangedLength,
+    );
+    const searchFrom = Math.max(
+      0,
+      checkedLength - Math.max(0, ...stopStrs.map((stopStr) => stopStr.length)),
+    );
+
     let stopPos = -1;
     for (const stopStr of stopStrs) {
       // Stop at the first stopStr we find
-      stopPos = outputMessage.lastIndexOf(stopStr);
+      stopPos = outputMessage.slice(searchFrom).lastIndexOf(stopStr);
       if (stopPos != -1) {
+        stopPos += searchFrom;
         outputMessage = outputMessage.substring(0, stopPos);
         this.stopTriggered = true;
         this.finishReason = "stop";
@@ -1533,6 +1554,7 @@ export class LLMChatPipeline {
     const textPrefixLength = commonPrefixLength(
       prevOutputMessage,
       this.outputMessage,
+      this.detokenizer.unchangedLength,
     );
     const textDelta = this.outputMessage.slice(textPrefixLength);
     return {
@@ -1808,6 +1830,7 @@ export class LLMChatPipeline {
     }
 
     this.outputIds.push(...assistantPrefixTokenIds);
+    for (const token of assistantPrefixTokenIds) this.detokenizer.push(token);
     for (const token of coveredGeneratedTokens) {
       // The imported cache already covers these tokens. Rebuild output and
       // penalties using each token's original position for the context limit.
@@ -3263,14 +3286,18 @@ export class LLMChatPipeline {
       if (typeof curPrompt === "string") {
         const encoded = this.tokenizer.encode(curPrompt);
         numPromptTokens += encoded.length;
-        curTokens.push(...encoded);
+        for (const tokenId of encoded) {
+          curTokens.push(tokenId);
+        }
       } else {
         for (let j = 0; j < curPrompt.length; j++) {
           const curPromptContent: string | ImageURL = curPrompt[j];
           if (typeof curPromptContent === "string") {
             const encoded = this.tokenizer.encode(curPromptContent);
             numPromptTokens += encoded.length;
-            curTokens.push(...encoded);
+            for (const tokenId of encoded) {
+              curTokens.push(tokenId);
+            }
           } else {
             // Insert BOI token before image if configured
             if (boiToken !== undefined) {
@@ -3401,6 +3428,35 @@ export class LLMChatPipeline {
     return nextToken;
   }
 
+  /** Initialize prefill/decode workspace without changing request state. */
+  async warmUp(): Promise<void> {
+    const rngState = this.getRNGState();
+    const logitProcessor = this.logitProcessor;
+    this.logitProcessor = undefined;
+    try {
+      this.tokenizer.encode("Hello");
+      const length = Math.min(
+        16,
+        this.prefillChunkSize,
+        this.contextWindowSize - 1,
+      );
+      if (length > 0) {
+        const token = await this.forwardTokensAndSample(
+          new Array(length).fill(0),
+          true,
+        );
+        await this.forwardTokensAndSample([token], false);
+      }
+    } finally {
+      try {
+        this.resetChat();
+      } finally {
+        this.logitProcessor = logitProcessor;
+        this.setRNGState(rngState);
+      }
+    }
+  }
+
   private async forwardKnownTokens(
     inputIds: Array<number>,
     isPrefill: boolean,
@@ -3481,6 +3537,7 @@ export class LLMChatPipeline {
       await Promise.all([this.device.sync(), grammarMatcherInitPromise]);
 
       this.outputIds.push(...assistantPrefixTokenIds);
+      for (const token of assistantPrefixTokenIds) this.detokenizer.push(token);
       if (generatedTokens.length === 0) {
         if (promptLogits === undefined) {
           throw new Error("Cannot resume from an empty prompt token record.");
