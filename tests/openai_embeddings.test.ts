@@ -120,3 +120,24 @@ describe("Check embeddings unsupported requests", () => {
     }).toThrow("The following fields in");
   });
 });
+
+describe("Embedding token IDs", () => {
+  test.each([-1, 1.5, NaN, Infinity, 2 ** 31])(
+    "rejects %p before int32 conversion",
+    (id) => {
+      for (const input of [
+        [0, id],
+        [[0], [1, id]],
+      ]) {
+        expect(() => postInitAndCheckFields({ input }, "test")).toThrow(
+          "Embedding token IDs must be non-negative int32 integers",
+        );
+      }
+    },
+  );
+
+  test("accepts zero and other valid token IDs", () => {
+    postInitAndCheckFields({ input: [0, 1] }, "test");
+    postInitAndCheckFields({ input: [[0], [1, 2]] }, "test");
+  });
+});
