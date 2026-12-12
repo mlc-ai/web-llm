@@ -17,6 +17,7 @@
 
 import {
   EmbeddingInputEmptyError,
+  EmbeddingTokenIdError,
   EmbeddingUnsupportedEncodingFormatError,
   UnsupportedFieldsError,
 } from "../error";
@@ -112,6 +113,7 @@ export interface EmbeddingCreateParams {
   /**
    * Input text to embed, encoded as a string or array of tokens. To embed multiple
    * inputs in a single request, pass an array of strings or array of token arrays.
+   * Token IDs must be non-negative integers representable as int32.
    * The input must not exceed the max input tokens for the model, and cannot be an empty string.
    * If the batch size is too large, multiple forward of the will take place.
    */
@@ -156,6 +158,12 @@ export const EmbeddingCreateParamsUnsupportedFields: Array<string> = [
   "user",
 ];
 
+function checkTokenId(id: number): void {
+  if (!Number.isInteger(id) || id < 0 || id > 0x7fffffff) {
+    throw new EmbeddingTokenIdError();
+  }
+}
+
 export function postInitAndCheckFields(
   request: EmbeddingCreateParams,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -189,9 +197,12 @@ export function postInitAndCheckFields(
     }
     for (let i = 0; i < input.length; i++) {
       const curInput = input[i];
-      if (typeof curInput !== "number") {
+      if (typeof curInput === "number") {
+        checkTokenId(curInput);
+      } else {
         // Array<string>, Array<Array<number>>
         if (curInput.length === 0) throw new EmbeddingInputEmptyError();
+        if (Array.isArray(curInput)) curInput.forEach(checkTokenId);
       }
     }
   }

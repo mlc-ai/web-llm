@@ -580,6 +580,13 @@ export class EmbeddingExceedContextWindowSizeError extends Error {
   }
 }
 
+export class EmbeddingTokenIdError extends Error {
+  constructor() {
+    super("Embedding token IDs must be non-negative int32 integers");
+    this.name = "EmbeddingTokenIdError";
+  }
+}
+
 export class EmbeddingInputEmptyError extends Error {
   constructor() {
     super("Embedding input cannot be empty string or empty token array.");
