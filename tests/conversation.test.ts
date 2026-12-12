@@ -619,3 +619,44 @@ test("LFM3 serialized template preserves literal replacement syntax", () => {
       "<|im_start|>assistant\n<think>",
   );
 });
+
+test.each(["legacy", "artifact"])(
+  "renders literal prompt text in the %s path",
+  (path) => {
+    const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
+    const conversation = getConversation({
+      ...config.conv_template,
+      system_template: "S[{system_message}]",
+      roles: { user: "U", assistant: "A", tool: "T" },
+      role_templates: {
+        user: "{function_string}[{user_message}]{function_string}",
+        tool: "{tool_message}",
+      },
+      role_content_sep: ":",
+      role_empty_sep: ":",
+      seps: ["|"],
+    });
+    const literal = "$$ $& $' $\u0060 $1 {function_string}";
+    conversation.override_system_message = literal;
+    conversation.use_function_calling = true;
+    conversation.function_string = "tools " + literal;
+    conversation.appendMessage(Role.user, literal);
+    conversation.appendMessage(Role.tool, literal);
+    conversation.appendReplyHeader(Role.assistant);
+    const prompt =
+      path === "legacy"
+        ? conversation.getPromptArray()
+        : conversation.getArtifactPromptSegments();
+    expect(prompt.join("")).toBe(
+      "S[" +
+        literal +
+        "]U:tools " +
+        literal +
+        "[" +
+        literal +
+        "]|T:" +
+        literal +
+        "|A:",
+    );
+  },
+);

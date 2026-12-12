@@ -121,15 +121,9 @@ export class Conversation {
     ) {
       return "";
     }
-    if (this.config.reasoning_history_style === "lfm3") {
-      return this.config.system_template.replace(
-        MessagePlaceholders.system,
-        () => systemMessage,
-      );
-    }
     return this.config.system_template.replace(
       MessagePlaceholders.system,
-      systemMessage,
+      () => systemMessage,
     );
   }
 
@@ -206,6 +200,36 @@ export class Conversation {
       }
     }
     return [result + roles.assistant + (role_empty_sep ?? "")];
+  }
+
+  private renderRoleTemplateParts(role: Role): string[] | undefined {
+    const template = this.config.role_templates?.[role];
+    if (template === undefined) return undefined;
+    const slot =
+      MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders];
+    const contentIndex = template.indexOf(slot);
+    const parts =
+      contentIndex < 0
+        ? [template]
+        : [
+            template.slice(0, contentIndex),
+            template.slice(contentIndex + slot.length),
+          ];
+
+    // Fill function slots before inserting message text.
+    const functionSlot = MessagePlaceholders.function;
+    const replacements =
+      this.use_function_calling && this.function_string !== ""
+        ? [this.function_string, ""]
+        : [""];
+    return parts.map((part) => {
+      const [prefix, ...suffixes] = part.split(functionSlot);
+      return suffixes.reduce(
+        (text, suffix) =>
+          text + (replacements.shift() ?? functionSlot) + suffix,
+        prefix,
+      );
+    });
   }
 
   // TODO: Consider rewriting this method, a bit messy.
@@ -294,32 +318,10 @@ export class Conversation {
       }
 
       // 3. Format textContentPart with role and sep to get message_str and role_prefix
-      let message_str;
+      const message_str =
+        this.renderRoleTemplateParts(role)?.join(textContentPart) ??
+        textContentPart;
       let role_prefix;
-      if (this.config.role_templates !== undefined) {
-        const template = this.config.role_templates[role];
-        const placeholder =
-          MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders];
-        const style = this.config.reasoning_history_style;
-        const preserveTemplateText =
-          style === "qwen3_8" || style === "qwen3_6" || style === "lfm3";
-        message_str = preserveTemplateText
-          ? template?.replace(placeholder, () => textContentPart)
-          : template?.replace(placeholder, textContentPart);
-        if (this.use_function_calling && this.function_string !== "") {
-          message_str = message_str?.replace(
-            MessagePlaceholders.function,
-            this.function_string,
-          );
-        }
-        if (!preserveTemplateText) {
-          message_str = message_str?.replace(MessagePlaceholders.function, "");
-        }
-      }
-
-      if (message_str == undefined) {
-        message_str = textContentPart;
-      }
       if (
         this.config.add_role_after_system_message === false &&
         system_prompt != "" &&
@@ -465,44 +467,9 @@ export class Conversation {
 
       // Image and audio parts go inside the role template. Adjacent text is
       // joined so a text-only message tokenizes as it does without a manifest.
-      let before = "";
-      let after = "";
-      const template = this.config.role_templates?.[role];
-      if (template !== undefined) {
-        const placeholder =
-          MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders];
-        const at = template.indexOf(placeholder);
-        [before, after] =
-          at === -1
-            ? [template, ""]
-            : [template.slice(0, at), template.slice(at + placeholder.length)];
-        // Same replacements as getPromptArray.
-        const replacements =
-          this.use_function_calling && this.function_string !== ""
-            ? [this.function_string, ""]
-            : [""];
-        const fillFunction = (part: string) => {
-          while (
-            replacements.length !== 0 &&
-            part.includes(MessagePlaceholders.function)
-          ) {
-            part = part.replace(
-              MessagePlaceholders.function,
-              replacements.shift()!,
-            );
-          }
-          return part;
-        };
-        before = fillFunction(before);
-        after = fillFunction(after);
-      }
-      const messageText =
-        template === undefined ||
-        template.includes(
-          MessagePlaceholders[Role[role] as keyof typeof MessagePlaceholders],
-        )
-          ? text
-          : "";
+      const templateParts = this.renderRoleTemplateParts(role);
+      const [before = "", after = ""] = templateParts ?? [];
+      const messageText = templateParts?.length === 1 ? "" : text;
 
       const omitRole =
         this.config.add_role_after_system_message === false &&

@@ -553,7 +553,15 @@ describe("OpenAI API function calling", () => {
 
   test("Check system prompt and response format post init", () => {
     const request: ChatCompletionRequest = {
-      tools: tools,
+      tools: [
+        {
+          type: "function",
+          function: {
+            ...tools[0].function,
+            description: "Accept literal $$, $& and $\u0060.",
+          },
+        },
+      ],
       messages: [
         {
           role: "user",
@@ -570,7 +578,7 @@ describe("OpenAI API function calling", () => {
     expect(request.messages[0].content).toEqual(
       hermes2FunctionCallingSystemPrompt.replace(
         MessagePlaceholders.hermes_tools,
-        JSON.stringify(request.tools),
+        () => JSON.stringify(request.tools),
       ),
     );
     expect(request.response_format!.type).toEqual("json_object");

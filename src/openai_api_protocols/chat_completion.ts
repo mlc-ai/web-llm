@@ -638,7 +638,7 @@ export function postInitAndCheckFields(
       // 7.2.2 Modify system prompt to provide tools usage
       const hermes2SystemMessage = hermes2FunctionCallingSystemPrompt.replace(
         MessagePlaceholders.hermes_tools,
-        JSON.stringify(request.tools),
+        () => JSON.stringify(request.tools),
       );
       // Make sure user did not provide system message already
       for (let i = 0; i < request.messages.length; i++) {
