@@ -31,11 +31,10 @@ export type ArtifactPromptSegment =
   | ChatCompletionContentPartImage
   | ChatCompletionContentPartInputAudio;
 
-// Python str.strip (used by the pinned HF template) differs from JavaScript trim.
 function pythonTrim(value: string): string {
   return value.replace(
-    // eslint-disable-next-line no-control-regex -- Match Python whitespace exactly.
-    /^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g,
+    // eslint-disable-next-line no-control-regex -- Python also trims U+001C through U+001F.
+    /^[\p{White_Space}\u001c-\u001f]+|[\p{White_Space}\u001c-\u001f]+$/gu,
     "",
   );
 }

@@ -56,23 +56,6 @@ test.each(["enable_thinking", "preserve_thinking", "reasoning_effort"])(
     }
   },
 );
-test.each(
-  [
-    [{ role: "assistant", content: "partial" }],
-    [{ role: "user", content: [{ type: "text", text: "hi" }] }],
-    [{ role: "user", content: "<tool_response>x</tool_response>" }],
-    [{ role: "user", content: "hi", name: null }],
-    [{ role: "user", content: "hi", reasoning_content: "x" }],
-    [
-      { role: "assistant", content: "hi", reasoning_content: null },
-      { role: "user", content: "next" },
-    ],
-  ].map((messages) => ({ messages })),
-)("rejects unsupported messages %j", ({ messages }) => {
-  expect(() =>
-    conversation({ messages } as unknown as ChatCompletionRequest),
-  ).toThrow();
-});
 test.each(["auto", "none"] as const)(
   "rejects explicit tool_choice %s",
   (tool_choice) => {

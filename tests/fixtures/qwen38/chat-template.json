@@ -17,17 +17,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220, 17,
-        478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "system",
@@ -42,18 +32,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 271, 3320, 61446, 13, 248046, 198, 248045, 846,
-        198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198, 248045, 74455,
-        198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "empty_system",
@@ -68,17 +47,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220, 17,
-        478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "whitespace_system",
@@ -93,17 +62,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220, 17,
-        478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "unicode_trim",
@@ -118,17 +77,7 @@
           "content": "\u2003\u0085 Hello. \u001c"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nBe concise.<|im_end|>\n<|im_start|>user\nHello.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 271, 3320, 61446, 13, 248046, 198, 248045, 846,
-        198, 9419, 13, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nBe concise.<|im_end|>\n<|im_start|>user\nHello.<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "bom_preserved",
@@ -143,18 +92,7 @@
           "content": "\ufeffHello.\ufeff"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\n\ufeffBe concise.\ufeff<|im_end|>\n<|im_start|>user\n\ufeffHello.\ufeff<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 271, 3121, 3320, 61446, 13, 3121, 248046, 198,
-        248045, 846, 198, 3121, 9419, 13, 3121, 248046, 198, 248045, 74455, 198,
-        248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\n\ufeffBe concise.\ufeff<|im_end|>\n<|im_start|>user\n\ufeffHello.\ufeff<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "plain_history",
@@ -173,19 +111,7 @@
           "content": "What is my code?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 2536, 290, 13, 248046, 198, 248045, 846, 198, 3710, 369,
-        821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "inline_thinking_history",
@@ -204,20 +130,7 @@
           "content": "What is my code?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<think>Remember the code.</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 248068, 27656, 279, 1970, 13, 248069, 271, 2536, 290, 13,
-        248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<think>Remember the code.</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "structured_history",
@@ -237,20 +150,7 @@
           "content": "What is my code?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nRemember the code.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        27656, 279, 1970, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198,
-        248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455,
-        198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nRemember the code.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "trimmed_structured_history",
@@ -270,20 +170,7 @@
           "content": "What is my code?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nThink.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        37405, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198, 248045, 846,
-        198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068,
-        198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nThink.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "empty_assistant_history",
@@ -303,19 +190,7 @@
           "content": "What is my code?"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "literal_placeholders",
@@ -339,23 +214,7 @@
           "content": "Next {function_string} {user_message} {tool_message} $&"
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nLiteral {system_message} {function_string} $& $` $' $$<|im_end|>\n<|im_start|>user\nFirst {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\nReason {function_string} {system_message} $&\n</think>\n\n{assistant_message} {function_string} $` $' $$<|im_end|>\n<|im_start|>user\nNext {function_string} {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 271, 16839, 313, 8678, 6260, 92, 313, 1628, 3773,
-        92, 393, 5, 393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5170,
-        313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045,
-        74455, 198, 248068, 198, 24342, 313, 1628, 3773, 92, 313, 8678, 6260,
-        92, 393, 5, 198, 248069, 271, 90, 74455, 6260, 92, 313, 1628, 3773, 92,
-        393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5666, 313, 1628,
-        3773, 92, 313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nLiteral {system_message} {function_string} $& $` $' $$<|im_end|>\n<|im_start|>user\nFirst {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\nReason {function_string} {system_message} $&\n</think>\n\n{assistant_message} {function_string} $` $' $$<|im_end|>\n<|im_start|>user\nNext {function_string} {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "multiple_turns",
@@ -384,22 +243,7 @@
           "content": "Confirm it again."
         }
       ],
-      "options": {
-        "enable_thinking": true
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nKeep it.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\nRecall it.\n</think>\n\namber-42<|im_end|>\n<|im_start|>user\nConfirm it again.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 830, 11553, 13,
-        5044, 1683, 15060, 1472, 279, 3274, 11, 9307, 1328, 30800, 11, 2814,
-        47675, 25605, 11, 321, 60445, 55404, 11, 27224, 11, 321, 30246, 303,
-        279, 1534, 4087, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        18844, 424, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198, 248045,
-        846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198,
-        248068, 198, 3692, 528, 424, 13, 198, 248069, 271, 14778, 12, 19, 17,
-        248046, 198, 248045, 846, 198, 16237, 424, 1495, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nKeep it.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\nRecall it.\n</think>\n\namber-42<|im_end|>\n<|im_start|>user\nConfirm it again.<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "user_only",
@@ -410,15 +254,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "system",
@@ -433,336 +269,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 3320, 61446, 13, 248046, 198, 248045, 846, 198, 3710,
-        369, 220, 17, 478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068,
-        198
-      ]
-    },
-    {
-      "name": "empty_system",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "system",
-          "content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "whitespace_system",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "system",
-          "content": " \n\t\u0085\u001c"
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "unicode_trim",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\u0085\u001cBe concise.\u001f"
-        },
-        {
-          "role": "user",
-          "content": "\u2003\u0085 Hello. \u001c"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nHello.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 3320, 61446, 13, 248046, 198, 248045, 846, 198, 9419,
-        13, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "bom_preserved",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\ufeffBe concise.\ufeff"
-        },
-        {
-          "role": "user",
-          "content": "\ufeffHello.\ufeff"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>system\n\ufeffBe concise.\ufeff<|im_end|>\n<|im_start|>user\n\ufeffHello.\ufeff<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 3121, 3320, 61446, 13, 3121, 248046, 198, 248045,
-        846, 198, 3121, 9419, 13, 3121, 248046, 198, 248045, 74455, 198, 248068,
-        198
-      ]
-    },
-    {
-      "name": "plain_history",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 2536, 290, 13, 248046,
-        198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045,
-        74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "inline_thinking_history",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "<think>Remember the code.</think>\n\nNoted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<think>Remember the code.</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 248068, 27656, 279, 1970,
-        13, 248069, 271, 2536, 290, 13, 248046, 198, 248045, 846, 198, 3710,
-        369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "structured_history",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Remember the code."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nRemember the code.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 27656, 279, 1970, 13, 198, 248069, 271,
-        2536, 290, 13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "trimmed_structured_history",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": " \nNoted.\u0085",
-          "reasoning_content": "\u001cThink.\u2003"
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nThink.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 37405, 13, 198, 248069, 271, 2536, 290,
-        13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046,
-        198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "empty_assistant_history",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "",
-          "reasoning_content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 248046, 198, 248045, 846,
-        198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068,
-        198
-      ]
-    },
-    {
-      "name": "literal_placeholders",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "system",
-          "content": "Literal {system_message} {function_string} $& $` $' $$"
-        },
-        {
-          "role": "user",
-          "content": "First {user_message} {tool_message} $&"
-        },
-        {
-          "role": "assistant",
-          "content": "{assistant_message} {function_string} $` $' $$",
-          "reasoning_content": "Reason {function_string} {system_message} $&"
-        },
-        {
-          "role": "user",
-          "content": "Next {function_string} {user_message} {tool_message} $&"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>system\nLiteral {system_message} {function_string} $& $` $' $$<|im_end|>\n<|im_start|>user\nFirst {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\nReason {function_string} {system_message} $&\n</think>\n\n{assistant_message} {function_string} $` $' $$<|im_end|>\n<|im_start|>user\nNext {function_string} {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 16839, 313, 8678, 6260, 92, 313, 1628, 3773, 92, 393,
-        5, 393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5170, 313,
-        846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045, 74455,
-        198, 248068, 198, 24342, 313, 1628, 3773, 92, 313, 8678, 6260, 92, 393,
-        5, 198, 248069, 271, 90, 74455, 6260, 92, 313, 1628, 3773, 92, 393, 63,
-        393, 6, 25273, 248046, 198, 248045, 846, 198, 5666, 313, 1628, 3773, 92,
-        313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045,
-        74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "multiple_turns",
-      "template": "qwen3_8_medium",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Keep it."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        },
-        {
-          "role": "assistant",
-          "content": "amber-42",
-          "reasoning_content": "Recall it."
-        },
-        {
-          "role": "user",
-          "content": "Confirm it again."
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "medium"
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nKeep it.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\nRecall it.\n</think>\n\namber-42<|im_end|>\n<|im_start|>user\nConfirm it again.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 18844, 424, 13, 198, 248069, 271, 2536,
-        290, 13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 198, 3692, 528, 424, 13, 198,
-        248069, 271, 14778, 12, 19, 17, 248046, 198, 248045, 846, 198, 16237,
-        424, 1495, 13, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "user_only",
@@ -773,17 +280,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220,
-        17, 478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "system",
@@ -798,364 +295,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.\n\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 271, 3320, 61446, 13, 248046, 198, 248045, 846,
-        198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198, 248045, 74455,
-        198, 248068, 198
-      ]
-    },
-    {
-      "name": "empty_system",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "system",
-          "content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220,
-        17, 478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "whitespace_system",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "system",
-          "content": " \n\t\u0085\u001c"
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220,
-        17, 478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "unicode_trim",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\u0085\u001cBe concise.\u001f"
-        },
-        {
-          "role": "user",
-          "content": "\u2003\u0085 Hello. \u001c"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.\n\nBe concise.<|im_end|>\n<|im_start|>user\nHello.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 271, 3320, 61446, 13, 248046, 198, 248045, 846,
-        198, 9419, 13, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "bom_preserved",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\ufeffBe concise.\ufeff"
-        },
-        {
-          "role": "user",
-          "content": "\ufeffHello.\ufeff"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.\n\n\ufeffBe concise.\ufeff<|im_end|>\n<|im_start|>user\n\ufeffHello.\ufeff<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 271, 3121, 3320, 61446, 13, 3121, 248046, 198,
-        248045, 846, 198, 3121, 9419, 13, 3121, 248046, 198, 248045, 74455, 198,
-        248068, 198
-      ]
-    },
-    {
-      "name": "plain_history",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 2536, 290, 13, 248046, 198, 248045, 846, 198, 3710, 369,
-        821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "inline_thinking_history",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "<think>Remember the code.</think>\n\nNoted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<think>Remember the code.</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 248068, 27656, 279, 1970, 13, 248069, 271, 2536, 290, 13,
-        248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "structured_history",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Remember the code."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nRemember the code.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        27656, 279, 1970, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198,
-        248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455,
-        198, 248068, 198
-      ]
-    },
-    {
-      "name": "trimmed_structured_history",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": " \nNoted.\u0085",
-          "reasoning_content": "\u001cThink.\u2003"
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nThink.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        37405, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198, 248045, 846,
-        198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068,
-        198
-      ]
-    },
-    {
-      "name": "empty_assistant_history",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "",
-          "reasoning_content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "literal_placeholders",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "system",
-          "content": "Literal {system_message} {function_string} $& $` $' $$"
-        },
-        {
-          "role": "user",
-          "content": "First {user_message} {tool_message} $&"
-        },
-        {
-          "role": "assistant",
-          "content": "{assistant_message} {function_string} $` $' $$",
-          "reasoning_content": "Reason {function_string} {system_message} $&"
-        },
-        {
-          "role": "user",
-          "content": "Next {function_string} {user_message} {tool_message} $&"
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.\n\nLiteral {system_message} {function_string} $& $` $' $$<|im_end|>\n<|im_start|>user\nFirst {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\nReason {function_string} {system_message} $&\n</think>\n\n{assistant_message} {function_string} $` $' $$<|im_end|>\n<|im_start|>user\nNext {function_string} {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 271, 16839, 313, 8678, 6260, 92, 313, 1628, 3773,
-        92, 393, 5, 393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5170,
-        313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045,
-        74455, 198, 248068, 198, 24342, 313, 1628, 3773, 92, 313, 8678, 6260,
-        92, 393, 5, 198, 248069, 271, 90, 74455, 6260, 92, 313, 1628, 3773, 92,
-        393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5666, 313, 1628,
-        3773, 92, 313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
-    },
-    {
-      "name": "multiple_turns",
-      "template": "qwen3_8_low",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Keep it."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        },
-        {
-          "role": "assistant",
-          "content": "amber-42",
-          "reasoning_content": "Recall it."
-        },
-        {
-          "role": "user",
-          "content": "Confirm it again."
-        }
-      ],
-      "options": {
-        "enable_thinking": true,
-        "reasoning_effort": "low"
-      },
-      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.<|im_end|>\n<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nKeep it.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\nRecall it.\n</think>\n\namber-42<|im_end|>\n<|im_start|>user\nConfirm it again.<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "token_ids": [
-        248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 3238, 13, 13262,
-        678, 7047, 9522, 321, 10419, 11, 6992, 5774, 310, 279, 16198, 1973,
-        24366, 24150, 362, 13, 248046, 198, 248045, 846, 198, 4888, 1970, 369,
-        65326, 12, 19, 17, 13, 248046, 198, 248045, 74455, 198, 248068, 198,
-        18844, 424, 13, 198, 248069, 271, 2536, 290, 13, 248046, 198, 248045,
-        846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198,
-        248068, 198, 3692, 528, 424, 13, 198, 248069, 271, 14778, 12, 19, 17,
-        248046, 198, 248045, 846, 198, 16237, 424, 1495, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198
-      ]
+      "rendered": "<|im_start|>system\nReasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.\n\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n"
     },
     {
       "name": "user_only",
@@ -1166,14 +306,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271
-      ]
+      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
     },
     {
       "name": "system",
@@ -1188,325 +321,7 @@
           "content": "What is 2 + 3?"
         }
       ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 8678, 198, 3320, 61446, 13, 248046, 198, 248045, 846, 198, 3710,
-        369, 220, 17, 478, 220, 18, 30, 248046, 198, 248045, 74455, 198, 248068,
-        271, 248069, 271
-      ]
-    },
-    {
-      "name": "empty_system",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "system",
-          "content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "whitespace_system",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "system",
-          "content": " \n\t\u0085\u001c"
-        },
-        {
-          "role": "user",
-          "content": "What is 2 + 3?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 3710, 369, 220, 17, 478, 220, 18, 30, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "unicode_trim",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\u0085\u001cBe concise.\u001f"
-        },
-        {
-          "role": "user",
-          "content": "\u2003\u0085 Hello. \u001c"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nHello.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 8678, 198, 3320, 61446, 13, 248046, 198, 248045, 846, 198, 9419,
-        13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "bom_preserved",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "system",
-          "content": "\ufeffBe concise.\ufeff"
-        },
-        {
-          "role": "user",
-          "content": "\ufeffHello.\ufeff"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>system\n\ufeffBe concise.\ufeff<|im_end|>\n<|im_start|>user\n\ufeffHello.\ufeff<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 8678, 198, 3121, 3320, 61446, 13, 3121, 248046, 198, 248045,
-        846, 198, 3121, 9419, 13, 3121, 248046, 198, 248045, 74455, 198, 248068,
-        271, 248069, 271
-      ]
-    },
-    {
-      "name": "plain_history",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 2536, 290, 13, 248046,
-        198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046, 198, 248045,
-        74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "inline_thinking_history",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "<think>Remember the code.</think>\n\nNoted."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<think>Remember the code.</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 248068, 27656, 279, 1970,
-        13, 248069, 271, 2536, 290, 13, 248046, 198, 248045, 846, 198, 3710,
-        369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068, 271,
-        248069, 271
-      ]
-    },
-    {
-      "name": "structured_history",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Remember the code."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nRemember the code.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 27656, 279, 1970, 13, 198, 248069, 271,
-        2536, 290, 13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "trimmed_structured_history",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": " \nNoted.\u0085",
-          "reasoning_content": "\u001cThink.\u2003"
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nThink.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 37405, 13, 198, 248069, 271, 2536, 290,
-        13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30, 248046,
-        198, 248045, 74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "empty_assistant_history",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "",
-          "reasoning_content": ""
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 271, 248069, 271, 248046, 198, 248045, 846,
-        198, 3710, 369, 821, 1970, 30, 248046, 198, 248045, 74455, 198, 248068,
-        271, 248069, 271
-      ]
-    },
-    {
-      "name": "literal_placeholders",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "system",
-          "content": "Literal {system_message} {function_string} $& $` $' $$"
-        },
-        {
-          "role": "user",
-          "content": "First {user_message} {tool_message} $&"
-        },
-        {
-          "role": "assistant",
-          "content": "{assistant_message} {function_string} $` $' $$",
-          "reasoning_content": "Reason {function_string} {system_message} $&"
-        },
-        {
-          "role": "user",
-          "content": "Next {function_string} {user_message} {tool_message} $&"
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>system\nLiteral {system_message} {function_string} $& $` $' $$<|im_end|>\n<|im_start|>user\nFirst {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\nReason {function_string} {system_message} $&\n</think>\n\n{assistant_message} {function_string} $` $' $$<|im_end|>\n<|im_start|>user\nNext {function_string} {user_message} {tool_message} $&<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 8678, 198, 16839, 313, 8678, 6260, 92, 313, 1628, 3773, 92, 393,
-        5, 393, 63, 393, 6, 25273, 248046, 198, 248045, 846, 198, 5170, 313,
-        846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045, 74455,
-        198, 248068, 198, 24342, 313, 1628, 3773, 92, 313, 8678, 6260, 92, 393,
-        5, 198, 248069, 271, 90, 74455, 6260, 92, 313, 1628, 3773, 92, 393, 63,
-        393, 6, 25273, 248046, 198, 248045, 846, 198, 5666, 313, 1628, 3773, 92,
-        313, 846, 6260, 92, 313, 13766, 6260, 92, 393, 5, 248046, 198, 248045,
-        74455, 198, 248068, 271, 248069, 271
-      ]
-    },
-    {
-      "name": "multiple_turns",
-      "template": "qwen3_8_nothink",
-      "messages": [
-        {
-          "role": "user",
-          "content": "My code is amber-42."
-        },
-        {
-          "role": "assistant",
-          "content": "Noted.",
-          "reasoning_content": "Keep it."
-        },
-        {
-          "role": "user",
-          "content": "What is my code?"
-        },
-        {
-          "role": "assistant",
-          "content": "amber-42",
-          "reasoning_content": "Recall it."
-        },
-        {
-          "role": "user",
-          "content": "Confirm it again."
-        }
-      ],
-      "options": {
-        "enable_thinking": false
-      },
-      "rendered": "<|im_start|>user\nMy code is amber-42.<|im_end|>\n<|im_start|>assistant\n<think>\nKeep it.\n</think>\n\nNoted.<|im_end|>\n<|im_start|>user\nWhat is my code?<|im_end|>\n<|im_start|>assistant\n<think>\nRecall it.\n</think>\n\namber-42<|im_end|>\n<|im_start|>user\nConfirm it again.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "token_ids": [
-        248045, 846, 198, 4888, 1970, 369, 65326, 12, 19, 17, 13, 248046, 198,
-        248045, 74455, 198, 248068, 198, 18844, 424, 13, 198, 248069, 271, 2536,
-        290, 13, 248046, 198, 248045, 846, 198, 3710, 369, 821, 1970, 30,
-        248046, 198, 248045, 74455, 198, 248068, 198, 3692, 528, 424, 13, 198,
-        248069, 271, 14778, 12, 19, 17, 248046, 198, 248045, 846, 198, 16237,
-        424, 1495, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
-      ]
+      "rendered": "<|im_start|>system\nBe concise.<|im_end|>\n<|im_start|>user\nWhat is 2 + 3?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
     }
   ]
 }

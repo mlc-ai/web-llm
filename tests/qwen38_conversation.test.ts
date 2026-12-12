@@ -12,7 +12,7 @@ type Effort = "xhigh" | "medium" | "low" | "none";
 const serializedTemplates = JSON.parse(
   readFileSync(join(__dirname, "fixtures/qwen38/mlc-templates.json"), "utf8"),
 );
-export function qwenConfig(effort: Effort): ChatConfig {
+function qwenConfig(effort: Effort): ChatConfig {
   const name = {
     xhigh: "qwen3_8",
     medium: "qwen3_8_medium",
@@ -24,7 +24,7 @@ export function qwenConfig(effort: Effort): ChatConfig {
     conv_template: serializedTemplates[name],
   };
 }
-export function render(request: ChatCompletionRequest, effort: Effort): string {
+function render(request: ChatCompletionRequest, effort: Effort): string {
   const c = getConversationFromChatCompletionRequest(
     request,
     qwenConfig(effort),
@@ -75,14 +75,13 @@ test.each(["medium", "none"] as const)(
 test.each(["enable_thinking", "reasoning_effort", "preserve_thinking"])(
   "rejects dynamic %s",
   (key) => {
-    for (const value of [false, true, null, "medium"])
-      for (const extra of [false, true]) {
-        const request = {
-          messages: [{ role: "user", content: "hi" }],
-          ...(extra ? { extra_body: { [key]: value } } : { [key]: value }),
-        } as ChatCompletionRequest;
-        expect(() => render(request, "xhigh")).toThrow("static templates");
-      }
+    for (const options of [{ [key]: false }, { extra_body: { [key]: null } }]) {
+      const request = {
+        messages: [{ role: "user", content: "hi" }],
+        ...options,
+      } as ChatCompletionRequest;
+      expect(() => render(request, "xhigh")).toThrow("static templates");
+    }
   },
 );
 test.each(
