@@ -1,3 +1,4 @@
+import { IncrementalDetokenizer } from "../src/detokenizer";
 import { LLMChatPipeline } from "../src/llm_chat";
 import { MinValueError } from "../src/error";
 import { MLCEngine } from "../src/engine";
@@ -122,6 +123,9 @@ function createPipeline(): PipelineLike {
     getVocabSize: jest.fn(() => 1),
     idToToken: jest.fn(() => "<tok>"),
   } as any;
+  pipeline["detokenizer"] = new IncrementalDetokenizer((ids) =>
+    pipeline["tokenizer"].decode(ids),
+  );
   pipeline["contextWindowSize"] = 16;
   pipeline["slidingWindowSize"] = -1;
   pipeline["filledKVCacheLength"] = 0;
@@ -283,20 +287,79 @@ test("processNextToken stops on stop token and updates conversation", () => {
 test("processNextToken appends tokens until stop string reached", () => {
   const pipeline = createPipeline();
   pipeline["stopStr"] = ["<stop>"];
-  pipeline["tokenizer"].decode = jest
-    .fn<(ids: Int32Array) => string>()
-    .mockReturnValueOnce("partial")
-    .mockReturnValueOnce("partial<stop>");
-  (pipeline as any).processNextToken(1, {
-    max_tokens: 5,
-  });
-  expect(pipeline["stopTriggered"]).toBe(false);
-  (pipeline as any).processNextToken(2, {
-    max_tokens: 5,
-  });
+  const vocab = ["", "partial", "<st", "op> more"];
+  pipeline["tokenizer"].decode = jest.fn((ids: Int32Array) =>
+    Array.from(ids, (id) => vocab[id]).join(""),
+  );
+  for (const token of [1, 2]) {
+    (pipeline as any).processNextToken(token, { max_tokens: 5 });
+    expect(pipeline["stopTriggered"]).toBe(false);
+  }
+  (pipeline as any).processNextToken(3, { max_tokens: 5 });
   expect(pipeline["stopTriggered"]).toBe(true);
   expect(pipeline["finishReason"]).toBe("stop");
   expect(pipeline["outputMessage"]).toBe("partial");
+});
+
+// processNextToken decodes the reply incrementally and searches for stop
+// strings only in the text a token changed. Text, deltas and stop decisions
+// must match decoding the whole reply and searching all of it every token.
+test("commitSampledStep matches full decoding of the reply", () => {
+  const utf8 = (text: string) => Array.from(new TextEncoder().encode(text));
+  const pieces = [
+    ...["<think>", "\n\n", "</think>", "he", "llo", " <", "st", "op", ">"],
+    ...["<|", "im_end", "|>", "a", " ", "中", "🎉"],
+  ].map(utf8);
+  // Tokens that split 中 and 🎉 across token boundaries.
+  pieces.push([0xe4, 0xb8], [0xad], [0xf0], [0x9f, 0x8e], [0x89]);
+  const decode = (ids: Int32Array) =>
+    new TextDecoder().decode(
+      Uint8Array.from(Array.from(ids).flatMap((id) => pieces[id])),
+    );
+  const stopStrs = ["<|im_end|>", "<stop>", "中<"];
+  const assistantPrefix = [0, 1, 2];
+  let seed = 7;
+  const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+  for (let round = 0; round < 300; round++) {
+    const pipeline = createPipeline();
+    pipeline["tokenizer"].decode = decode;
+    pipeline["stopStr"] = [stopStrs[0]];
+    pipeline["outputIds"] = [...assistantPrefix];
+    for (const token of assistantPrefix) pipeline["detokenizer"].push(token);
+    const genConfig = { stop: stopStrs.slice(1) };
+    const ids: number[] = [];
+    let expected = "";
+    let stopped = false;
+    while (!stopped && ids.length < 60) {
+      const tokenId = 3 + Math.floor(next() * (pieces.length - 3));
+      ids.push(tokenId);
+      const previous = expected;
+      expected = decode(Int32Array.from([...assistantPrefix, ...ids]));
+      for (const stopStr of stopStrs) {
+        const stopPos = expected.lastIndexOf(stopStr);
+        if (stopPos !== -1) {
+          expected = expected.slice(0, stopPos);
+          stopped = true;
+          break;
+        }
+      }
+      let prefixLength = 0;
+      while (
+        prefixLength < Math.min(previous.length, expected.length) &&
+        previous[prefixLength] === expected[prefixLength]
+      ) {
+        prefixLength++;
+      }
+      const committed = pipeline.commitSampledStep(
+        { source: "decode", tokenId, globalTokenPos: 0 },
+        genConfig,
+      );
+      expect(committed.outputMessage).toBe(expected);
+      expect(committed.stopped).toBe(stopped);
+      expect(committed.textPrefixLength).toBe(prefixLength);
+      expect(committed.textDelta).toBe(expected.slice(prefixLength));
+    }
+  }
 });
 
 test("commitSampledStep records a reversible text rewrite", () => {
@@ -315,6 +378,24 @@ test("commitSampledStep records a reversible text rewrite", () => {
   expect(committed.textPrefixLength).toBe(3);
   expect(committed.textDelta).toBe("\u00e9");
   expect(committed.outputMessage).toBe("caf\u00e9");
+});
+
+test("commitSampledStep checks stop strings in the prefilled assistant prefix", () => {
+  const pipeline = createPipeline();
+  const pieces = ["<think>", "\n\n", "</think>\n\n", "answer"];
+  pipeline["tokenizer"].decode = jest.fn((ids: Int32Array) =>
+    Array.from(ids, (id) => pieces[id]).join(""),
+  );
+  pipeline["outputIds"] = [0, 1, 2];
+  for (const token of pipeline["outputIds"])
+    pipeline["detokenizer"].push(token);
+
+  const result = pipeline.commitSampledStep(
+    { source: "prefill", tokenId: 3, globalTokenPos: 4 },
+    { stop: ["<think>"] },
+  );
+  expect(result.stopped).toBe(true);
+  expect(result.outputMessage).toBe("");
 });
 
 test("processNextToken respects max_tokens and updates token frequency", () => {
@@ -477,6 +558,31 @@ test("decodeStep forwards last committed token and commits sampled token", async
   expect(pipeline["curRoundDecodingTotalTokens"]).toBe(1);
 });
 
+test("warmUp hides its forwards from the logit processor and the RNG", async () => {
+  const pipeline = createPipeline();
+  const logitProcessor = {} as any;
+  const events: string[] = [];
+  pipeline["logitProcessor"] = logitProcessor;
+  pipeline.getRNGState = jest.fn(() => "before");
+  pipeline.setRNGState = jest.fn((state: unknown) => {
+    events.push(`rng:${state}`);
+    return true;
+  });
+  pipeline.forwardTokensAndSample = jest.fn(
+    async (ids: number[], isPrefill: boolean) => {
+      expect(pipeline["logitProcessor"]).toBeUndefined();
+      events.push(`${isPrefill ? "prefill" : "decode"}:${ids.length}`);
+      return 5;
+    },
+  );
+  pipeline.resetChat = jest.fn(() => events.push("reset"));
+
+  await pipeline.warmUp();
+
+  expect(events).toEqual(["prefill:8", "decode:1", "reset", "rng:before"]);
+  expect(pipeline["logitProcessor"]).toBe(logitProcessor);
+});
+
 function prepareReplayPipeline(): PipelineLike {
   const pipeline = createPipeline();
   pipeline.resetChat = jest.fn();
@@ -484,6 +590,9 @@ function prepareReplayPipeline(): PipelineLike {
   pipeline["resetGenerationRoundState"] = jest.fn();
   pipeline["prepareGrammarMatcherForSampling"] = jest.fn(async () => undefined);
   pipeline["outputIds"] = [];
+  pipeline["detokenizer"] = new IncrementalDetokenizer((ids) =>
+    pipeline["tokenizer"].decode(ids),
+  );
   return pipeline;
 }
 
@@ -1797,3 +1906,34 @@ test("reusing a pipeline after resetting a generation does not retain prior logp
   expect(pipeline.getTokenLogprobArray()).not.toBe(previous);
   expect(previous).toHaveLength(1);
 });
+
+test.each(["prefill", "decode", "reset"])(
+  "warmUp restores the processor and RNG after %s fails",
+  async (failure) => {
+    const pipeline = createPipeline();
+    const processor = {
+      resetState: jest.fn(),
+      processLogits: (logits: Float32Array) => logits,
+      processSampledToken: jest.fn(),
+    };
+    pipeline["logitProcessor"] = processor;
+    pipeline.getRNGState = jest.fn(() => "original");
+    pipeline.setRNGState = jest.fn(() => true);
+    pipeline.forwardTokensAndSample = jest.fn(
+      async (_ids: number[], prefill: boolean) => {
+        expect(pipeline["logitProcessor"]).toBeUndefined();
+        if ((prefill ? "prefill" : "decode") === failure)
+          throw new Error("warmup failed");
+        return 5;
+      },
+    );
+    pipeline.resetChat = jest.fn(() => {
+      expect(pipeline["logitProcessor"]).toBeUndefined();
+      if (failure === "reset") throw new Error("warmup failed");
+    });
+    await expect(pipeline.warmUp()).rejects.toThrow("warmup failed");
+    expect(pipeline["logitProcessor"]).toBe(processor);
+    expect(processor.resetState).not.toHaveBeenCalled();
+    expect(pipeline.setRNGState).toHaveBeenCalledWith("original");
+  },
+);

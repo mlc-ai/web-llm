@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ChatConfig, Role } from "../src/config";
 import {
   compareConversationObject,
@@ -473,24 +475,6 @@ describe("Manifest prompt segments preserve modality order", () => {
     );
   });
 
-  test("inserts user, system, and tool text literally, even with `$` patterns", () => {
-    const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
-    const conversation = getConversation({
-      ...config.conv_template,
-      system_template: "SYS[{system_message}]",
-      role_templates: { user: "{function_string}<{user_message}>" },
-    } as any);
-    conversation.override_system_message = "cost $$5 and $&";
-    conversation.use_function_calling = true;
-    conversation.function_string = "tools: $' $`";
-    const text = "pay $$5, $&, $', $`, $1";
-    conversation.appendMessage(Role.user, text);
-    conversation.appendReplyHeader(Role.assistant);
-    const prompt = conversation.getPromptArray();
-    expect(prompt[0]).toBe("SYS[cost $$5 and $&]");
-    expect(prompt[1]).toContain("tools: $' $`<" + text + ">");
-  });
-
   test("compares native PCM content by value for multi-round reuse", () => {
     const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
     const request = (lastSample: number): ChatCompletionRequest => ({
@@ -529,3 +513,150 @@ describe("Manifest prompt segments preserve modality order", () => {
     expect(compareConversationObject(first, different)).toBe(false);
   });
 });
+
+const lfm3Conversation = JSON.parse(
+  readFileSync(join(__dirname, "fixtures/lfm3-conversation.json"), "utf8"),
+) as ChatConfig["conv_template"];
+
+describe("LFM3 history", () => {
+  const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
+  config.conv_template = lfm3Conversation;
+
+  test.each([
+    ["  answer  ", "<think></think>  answer  "],
+    ["<think>private</think>\u0085answer\u001c", "<think></think>answer"],
+    ["old</think>new</think>\u2003final\u00a0", "<think></think>final"],
+    ["x</think>\ufeffanswer\ufeff", "<think></think>\ufeffanswer\ufeff"],
+  ])("normalizes %s without mutating the request", (content, expected) => {
+    const request: ChatCompletionRequest = {
+      messages: [
+        { role: "user", content: "first" },
+        { role: "assistant", content },
+        { role: "user", content: "next" },
+      ],
+    };
+    const conv = getConversationFromChatCompletionRequest(request, config);
+    expect(conv.messages[1][2]).toBe(expected);
+    expect(request.messages[1].content).toBe(content);
+  });
+
+  test.each(["<think>", "<think></think>"])(
+    "renders exact LFM3 prefix %s",
+    (suffix) => {
+      const lfm3Config: ChatConfig = {
+        ...config,
+        conv_template: {
+          ...lfm3Conversation,
+          role_empty_sep: "\n" + suffix,
+        },
+      };
+      const conv = getConversationFromChatCompletionRequest(
+        {
+          messages: [
+            { role: "user", content: "first" },
+            { role: "assistant", content: "<think>secret</think> answer " },
+            { role: "user", content: "next" },
+          ],
+        },
+        lfm3Config,
+        true,
+      );
+      conv.appendReplyHeader(Role.assistant);
+      expect(conv.getPromptArray().join("")).toBe(
+        "<|im_start|>user\nfirst<|im_end|>\n" +
+          "<|im_start|>assistant\n<think></think>answer<|im_end|>\n" +
+          "<|im_start|>user\nnext<|im_end|>\n<|im_start|>assistant\n" +
+          suffix,
+      );
+      expect(conv.config.system_prefix_token_ids).toEqual([124894]);
+    },
+  );
+
+  test("rejects dynamic thinking override and nontext last messages", () => {
+    expect(() =>
+      getConversationFromChatCompletionRequest(
+        {
+          messages: [{ role: "user", content: "hi" }],
+          extra_body: { enable_thinking: false },
+        },
+        config,
+      ),
+    ).toThrow("template");
+    expect(() =>
+      getConversationFromChatCompletionRequest(
+        {
+          messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
+        },
+        config,
+      ),
+    ).toThrow("plain text");
+  });
+});
+
+test("LFM3 serialized template preserves literal replacement syntax", () => {
+  const literal =
+    "$& $` $' $$ {system_message} {user_message} {assistant_message} {tool_message} {function_string}";
+  const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
+  config.conv_template = lfm3Conversation;
+  const conv = getConversationFromChatCompletionRequest(
+    {
+      messages: [
+        { role: "system", content: literal },
+        { role: "user", content: literal },
+        { role: "assistant", content: literal },
+        { role: "user", content: literal },
+      ],
+    },
+    config,
+    true,
+  );
+  conv.appendReplyHeader(Role.assistant);
+  expect(conv.getPromptArray().join("")).toBe(
+    `<|im_start|>system\n${literal}<|im_end|>\n` +
+      `<|im_start|>user\n${literal}<|im_end|>\n` +
+      `<|im_start|>assistant\n<think></think>${literal}<|im_end|>\n` +
+      `<|im_start|>user\n${literal}<|im_end|>\n` +
+      "<|im_start|>assistant\n<think>",
+  );
+});
+
+test.each(["legacy", "artifact"])(
+  "renders literal prompt text in the %s path",
+  (path) => {
+    const config = JSON.parse(qwen3ChatConfigJSONString) as ChatConfig;
+    const conversation = getConversation({
+      ...config.conv_template,
+      system_template: "S[{system_message}]",
+      roles: { user: "U", assistant: "A", tool: "T" },
+      role_templates: {
+        user: "{function_string}[{user_message}]{function_string}",
+        tool: "{tool_message}",
+      },
+      role_content_sep: ":",
+      role_empty_sep: ":",
+      seps: ["|"],
+    });
+    const literal = "$$ $& $' $\u0060 $1 {function_string}";
+    conversation.override_system_message = literal;
+    conversation.use_function_calling = true;
+    conversation.function_string = "tools " + literal;
+    conversation.appendMessage(Role.user, literal);
+    conversation.appendMessage(Role.tool, literal);
+    conversation.appendReplyHeader(Role.assistant);
+    const prompt =
+      path === "legacy"
+        ? conversation.getPromptArray()
+        : conversation.getArtifactPromptSegments();
+    expect(prompt.join("")).toBe(
+      "S[" +
+        literal +
+        "]U:tools " +
+        literal +
+        "[" +
+        literal +
+        "]|T:" +
+        literal +
+        "|A:",
+    );
+  },
+);
