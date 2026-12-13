@@ -301,6 +301,27 @@ test("processNextToken appends tokens until stop string reached", () => {
   expect(pipeline["outputMessage"]).toBe("partial");
 });
 
+test.each([
+  // A later stop string in the list matches earlier in the text.
+  [["b", "a"], ["x", "ab"], "x"],
+  // The same stop string occurs twice within one token.
+  [["a"], ["x", "a1a"], "x"],
+])(
+  "processNextToken truncates at the earliest stop string (%j)",
+  (stopStr, vocab, expected) => {
+    const pipeline = createPipeline();
+    pipeline["stopStr"] = stopStr;
+    pipeline["tokenizer"].decode = jest.fn((ids: Int32Array) =>
+      Array.from(ids, (id) => vocab[id]).join(""),
+    );
+    for (let id = 0; id < vocab.length; id++) {
+      (pipeline as any).processNextToken(id, { max_tokens: 5 });
+    }
+    expect(pipeline["stopTriggered"]).toBe(true);
+    expect(pipeline["outputMessage"]).toBe(expected);
+  },
+);
+
 // processNextToken decodes the reply incrementally and searches for stop
 // strings only in the text a token changed. Text, deltas and stop decisions
 // must match decoding the whole reply and searching all of it every token.
