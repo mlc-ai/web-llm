@@ -6,6 +6,7 @@ import {
   getConversation,
   getConversationFromChatCompletionRequest,
 } from "../src/conversation";
+import { MessageOrderError } from "../src/error";
 import { describe, expect, test } from "@jest/globals";
 import {
   llama2ChatConfigJSONString,
@@ -660,3 +661,13 @@ test.each(["legacy", "artifact"])(
     );
   },
 );
+
+describe("Test getConversationFromChatCompletionRequest with empty messages", () => {
+  test("empty messages array throws MessageOrderError", () => {
+    const config = JSON.parse(llama2ChatConfigJSONString) as ChatConfig;
+    const request: ChatCompletionRequest = { messages: [] };
+    expect(() =>
+      getConversationFromChatCompletionRequest(request, config),
+    ).toThrow(MessageOrderError);
+  });
+});

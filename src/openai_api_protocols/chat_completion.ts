@@ -447,6 +447,12 @@ export function postInitAndCheckFields(
     throw new UnsupportedFieldsError(unsupported, "ChatCompletionRequest");
   }
 
+  // Reject empty messages early: the last-message check below indexes
+  // `messages[messages.length - 1]`, which is `undefined` for an empty array.
+  if (request.messages.length === 0) {
+    throw new MessageOrderError("Messages must not be empty.");
+  }
+
   // 2. Check unsupported messages
   request.messages.forEach(
     (message: ChatCompletionMessageParam, index: number) => {
