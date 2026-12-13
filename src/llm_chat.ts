@@ -1498,17 +1498,18 @@ export class LLMChatPipeline {
       checkedLength - Math.max(0, ...stopStrs.map((stopStr) => stopStr.length)),
     );
 
+    // Truncate at the earliest stop string, whichever one it is.
     let stopPos = -1;
     for (const stopStr of stopStrs) {
-      // Stop at the first stopStr we find
-      stopPos = outputMessage.slice(searchFrom).lastIndexOf(stopStr);
-      if (stopPos != -1) {
-        stopPos += searchFrom;
-        outputMessage = outputMessage.substring(0, stopPos);
-        this.stopTriggered = true;
-        this.finishReason = "stop";
-        break;
+      const pos = outputMessage.indexOf(stopStr, searchFrom);
+      if (pos !== -1 && (stopPos === -1 || pos < stopPos)) {
+        stopPos = pos;
       }
+    }
+    if (stopPos !== -1) {
+      outputMessage = outputMessage.substring(0, stopPos);
+      this.stopTriggered = true;
+      this.finishReason = "stop";
     }
     this.outputMessage = outputMessage;
 
