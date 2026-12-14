@@ -1,4 +1,9 @@
-import { ChatOptions } from "../src/config";
+import {
+  ChatOptions,
+  ConvTemplateConfig,
+  ModelRecord,
+  ModelType,
+} from "../src/config";
 import {
   ModelNotLoadedError,
   PrefillChunkSizeSmallerThanImageError,
@@ -13,7 +18,11 @@ import {
   getTopProbs,
   planImageResize,
 } from "../src/support";
-import { areChatOptionsListEqual } from "../src/utils";
+import {
+  areChatOptionsEqual,
+  areChatOptionsListEqual,
+  areModelRecordsEqual,
+} from "../src/utils";
 import { MLCEngine } from "../src/engine";
 import { ChatCompletionContentPartImage } from "../src/openai_api_protocols";
 import { test, expect, describe } from "@jest/globals";
@@ -321,6 +330,154 @@ describe("Test areChatOptionsListEqual", () => {
       dummyChatOpts1,
     ];
     expect(areChatOptionsListEqual(options1, options2)).toEqual(true);
+  });
+
+  test("Detects differences in extended ChatConfig fields", () => {
+    expect(
+      areChatOptionsEqual(
+        { context_window_size: 4096 },
+        { context_window_size: 8192 },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        { sliding_window_size: 1024 },
+        { sliding_window_size: 2048 },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        { attention_sink_size: 4 },
+        { attention_sink_size: 8 },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual({ max_history_size: 16 }, { max_history_size: 32 }),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual({ warmup_on_load: true }, { warmup_on_load: false }),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual({ vocab_size: 32000 }, { vocab_size: 128000 }),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual({ model_type: "llama" }, { model_type: "qwen2" }),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        { token_table_postproc_method: "byte_fallback" },
+        { token_table_postproc_method: "raw" },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        {
+          tokenizer_info: {
+            token_postproc_method: "byte_fallback",
+            prepend_space_in_encode: false,
+            strip_space_in_decode: false,
+          },
+        },
+        {
+          tokenizer_info: {
+            token_postproc_method: "byte_fallback",
+            prepend_space_in_encode: true,
+            strip_space_in_decode: false,
+          },
+        },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        { model_config: { mm_tokens_per_image: 256 } },
+        { model_config: { mm_tokens_per_image: 576 } },
+      ),
+    ).toBe(false);
+    expect(
+      areChatOptionsEqual(
+        { model_config: { tags: ["a"] } },
+        { model_config: { tags: { 0: "a" } } },
+      ),
+    ).toBe(false);
+  });
+
+  test("Compares conv_template structurally", () => {
+    const template1: ConvTemplateConfig = {
+      system_template: "{system_message}",
+      system_message: "You are helpful.",
+      roles: { user: "USER", assistant: "ASSISTANT", tool: "TOOL" },
+      seps: ["\n"],
+      stop_str: ["</s>"],
+      stop_token_ids: [2],
+    };
+    const template2: ConvTemplateConfig = {
+      system_template: "{system_message}",
+      system_message: "You are helpful.",
+      roles: { user: "USER", assistant: "ASSISTANT", tool: "TOOL" },
+      seps: ["\n"],
+      stop_str: ["</s>"],
+      stop_token_ids: [2],
+    };
+    const template3: ConvTemplateConfig = {
+      ...template2,
+      stop_token_ids: [2, 3],
+    };
+
+    expect(
+      areChatOptionsEqual(
+        { conv_template: template1 },
+        { conv_template: template2 },
+      ),
+    ).toBe(true);
+    expect(
+      areChatOptionsEqual(
+        { conv_template: template1 },
+        { conv_template: template3 },
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("Test areModelRecordsEqual", () => {
+  const baseRecord: ModelRecord = {
+    model: "https://example.com/model",
+    model_id: "example-model",
+    model_lib: "https://example.com/model.wasm",
+    required_features: ["shader-f16"],
+    model_type: ModelType.LLM,
+    overrides: { context_window_size: 4096 },
+    integrity: { config: "sha256-abc" },
+  };
+
+  test("Equal records with nested fields", () => {
+    const clone: ModelRecord = {
+      ...baseRecord,
+      required_features: ["shader-f16"],
+      overrides: { context_window_size: 4096 },
+      integrity: { config: "sha256-abc" },
+    };
+    expect(areModelRecordsEqual(baseRecord, clone)).toBe(true);
+  });
+
+  test("Detects differences in overrides, model_type, and integrity", () => {
+    expect(
+      areModelRecordsEqual(baseRecord, {
+        ...baseRecord,
+        overrides: { context_window_size: 8192 },
+      }),
+    ).toBe(false);
+    expect(
+      areModelRecordsEqual(baseRecord, {
+        ...baseRecord,
+        model_type: ModelType.VLM,
+      }),
+    ).toBe(false);
+    expect(
+      areModelRecordsEqual(baseRecord, {
+        ...baseRecord,
+        integrity: { config: "sha256-xyz" },
+      }),
+    ).toBe(false);
   });
 });
 
