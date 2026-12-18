@@ -11,9 +11,31 @@ import {
   getFunctionCallUsage,
 } from "../src/conversation";
 import { ChatCompletionRequest } from "../src/openai_api_protocols/chat_completion";
+import { ToolCallOutputMissingFieldsError } from "../src/error";
+import { getToolCallFromOutputMessage } from "../src/support";
 
 import { describe, expect, test } from "@jest/globals";
 import { llama3_1ChatConfig } from "./constants";
+
+describe("Generated tool calls", () => {
+  test("reports a null entry as a malformed tool call", () => {
+    const output = '[{"name":"weather","arguments":{}},null]';
+    expect(() => getToolCallFromOutputMessage(output, false)).toThrow(
+      ToolCallOutputMissingFieldsError,
+    );
+    expect(() => getToolCallFromOutputMessage(output, true)).toThrow(
+      ToolCallOutputMissingFieldsError,
+    );
+  });
+
+  test("accepts a function with an empty argument object", () => {
+    const output = '[{"name":"weather","arguments":{}}]';
+    expect(getToolCallFromOutputMessage(output, false)[0].function).toEqual({
+      name: "weather",
+      arguments: "{}",
+    });
+  });
+});
 
 describe("Test gorilla conversation template", () => {
   const gorillaConv: ConvTemplateConfig = {

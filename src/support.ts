@@ -161,7 +161,10 @@ export function getToolCallFromOutputMessage(
   const tool_calls = [];
   for (let id = 0; id < numToolCalls; id++) {
     const curToolCall = toolCallsObject[id];
-    if (curToolCall.name === undefined || curToolCall.arguments === undefined) {
+    if (
+      curToolCall?.name === undefined ||
+      curToolCall.arguments === undefined
+    ) {
       throw new ToolCallOutputMissingFieldsError(
         ["name", "arguments"],
         curToolCall,
