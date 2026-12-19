@@ -145,6 +145,8 @@ export interface MLCEngineInterface {
 
   /**
    * Reload the chat with a new model.
+   * Unknown or duplicate model IDs and mismatched option counts are rejected before
+   * unloading any currently loaded models.
    *
    * @param modelId model_id of the model to load, either string or string[]. When multiple models
    *   are provided, we load all models sequentially. Each modelId needs to either be in
