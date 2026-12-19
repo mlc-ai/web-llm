@@ -11,6 +11,7 @@ import {
   Role,
   MLCEngineConfig,
   DefaultLogLevel,
+  ModelRecord,
   ModelType,
 } from "./config";
 import {
@@ -303,8 +304,6 @@ export class MLCEngine implements MLCEngineInterface {
     modelId: string | string[],
     chatOpts?: ChatOptions | ChatOptions[],
   ): Promise<void> {
-    // 0. Unload all loaded models
-    await this.unload();
     // 1. Convert inputs to arrays
     if (!Array.isArray(modelId)) {
       modelId = [modelId];
@@ -323,13 +322,18 @@ export class MLCEngine implements MLCEngineInterface {
     if (new Set(modelId).size < modelId.length) {
       throw new ReloadModelIdNotUniqueError(modelId);
     }
-    // 4. Sequentially load each model
+    // 4. Resolve all requested models before disposing the loaded ones.
+    const modelRecords = modelId.map((id) =>
+      findModelRecord(id, this.appConfig),
+    );
+    await this.unload();
+    // 5. Sequentially load each model
     // Single abort should stop all to-be-loaded models
     this.reloadController = new AbortController();
     try {
-      for (let i = 0; i < modelId.length; i++) {
+      for (let i = 0; i < modelRecords.length; i++) {
         await this.reloadInternal(
-          modelId[i],
+          modelRecords[i],
           chatOpts ? chatOpts[i] : undefined,
         );
       }
@@ -345,14 +349,13 @@ export class MLCEngine implements MLCEngineInterface {
   }
 
   private async reloadInternal(
-    modelId: string,
+    modelRecord: ModelRecord,
     chatOpts?: ChatOptions,
   ): Promise<void> {
+    const modelId = modelRecord.model_id;
     const logitProcessor = this.logitProcessorRegistry?.get(modelId);
     const tstart = performance.now();
 
-    // look up and parse model record, record model type
-    const modelRecord = findModelRecord(modelId, this.appConfig);
     const baseUrl =
       typeof document !== "undefined"
         ? document.URL

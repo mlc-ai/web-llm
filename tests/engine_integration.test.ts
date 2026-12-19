@@ -18,12 +18,47 @@ import {
 } from "../src/openai_api_protocols";
 import { MLCEngine } from "../src/engine";
 import { getConversationFromChatCompletionRequest } from "../src/conversation";
-import { UnclearModelToUseError } from "../src/error";
+import {
+  ModelNotFoundError,
+  ReloadArgumentSizeUnmatchedError,
+  ReloadModelIdNotUniqueError,
+  UnclearModelToUseError,
+} from "../src/error";
 import { jest, test, expect, describe, afterEach } from "@jest/globals";
 afterEach(() => {
   jest.useRealTimers();
 });
 describe("MLCEngine deterministic integration", () => {
+  test.each([
+    {
+      modelIds: [MODEL_ID],
+      chatOptions: [],
+      error: ReloadArgumentSizeUnmatchedError,
+    },
+    {
+      modelIds: [MODEL_ID, MODEL_ID],
+      chatOptions: undefined,
+      error: ReloadModelIdNotUniqueError,
+    },
+    {
+      modelIds: ["unknown-model", MODEL_ID],
+      chatOptions: undefined,
+      error: ModelNotFoundError,
+    },
+  ])(
+    "keeps the active model when reload rejects with $error.name",
+    async ({ modelIds, chatOptions, error }) => {
+      const { engine } = createEngineWithPipeline();
+      await expect(engine.reload(modelIds, chatOptions)).rejects.toThrow(error);
+
+      const response = (await engine.completion({
+        model: MODEL_ID,
+        prompt: "Continue",
+      })) as Completion;
+      expect(response.choices[0].text).toContain("Continue");
+    },
+  );
+
   test("chatCompletion aggregates usage without WebGPU", async () => {
     jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
     const { engine, pipeline } = createEngineWithPipeline(3);
