@@ -233,6 +233,8 @@ const fullReply = await engine.getMessage();
 console.log(fullReply);
 ```
 
+When a character spans multiple tokens, the stream can hold back text and token logprobs until the character is complete. If generation ends first, the final text delta includes the pending text as decoded by the tokenizer, including any trailing replacement character (`U+FFFD`).
+
 ## Advanced Usage
 
 ### Using Workers

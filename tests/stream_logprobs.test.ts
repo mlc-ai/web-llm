@@ -47,6 +47,46 @@ test("completed UTF-8 chunks include buffered token logprobs once", () => {
   expect(next.choices[0].logprobs.content).toEqual([entry("!")]);
 });
 
+test.each(["length", "stop", "abort"])(
+  "flushes pending text and logprobs once before %s",
+  async (reason) => {
+    const { engine, pipeline, request, state, emit } = fixture();
+    emit("a", "a");
+    pipeline.outputMessage = "a tail\uFFFD";
+    pipeline.tokenLogprobArray.push(entry("tail"));
+    pipeline.stopTriggered = reason === "length";
+    pipeline.finishReason = pipeline.stopTriggered ? "length" : undefined;
+    pipeline.conversation = { isTextCompletion: true };
+    engine.interruptSignal = reason === "abort";
+    const decodeStep = jest.fn(async () => {
+      pipeline.stopTriggered = true;
+      pipeline.finishReason = "stop";
+    });
+    const stream = engine.streamCurrentGeneration(
+      request,
+      "model",
+      pipeline,
+      {},
+      0,
+      state,
+      decodeStep,
+      { emitCurrent: true },
+    );
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk.choices[0]);
+
+    expect(chunks).toMatchObject([
+      {
+        delta: { content: " tail\uFFFD" },
+        logprobs: { content: [entry("tail")] },
+        finish_reason: null,
+      },
+      { finish_reason: reason },
+    ]);
+    expect(decodeStep).toHaveBeenCalledTimes(reason === "stop" ? 1 : 0);
+  },
+);
+
 test("ASCII streaming keeps one logprob per emitted token", () => {
   const { emit } = fixture();
   for (const [message, token] of [
