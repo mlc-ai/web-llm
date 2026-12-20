@@ -622,7 +622,10 @@ export class MLCEngine implements MLCEngineInterface {
     skipEmptyDelta = false,
   ): ChatCompletionChunk | Completion | undefined {
     const curMessage = pipeline.getMessage();
-    if (countTrailingReplacementChar(curMessage) % 4 !== 0) {
+    if (
+      countTrailingReplacementChar(curMessage) % 4 !== 0 &&
+      !pipeline.stopped()
+    ) {
       return undefined;
     }
 
@@ -818,17 +821,18 @@ export class MLCEngine implements MLCEngineInterface {
     }
 
     while (!pipeline.stopped()) {
-      if (this.interruptSignal) {
+      const interrupted = this.interruptSignal;
+      if (interrupted) {
         pipeline.triggerStop();
-        break;
+      } else {
+        await decodeStep();
       }
-      await decodeStep();
       const chunk = this.makeStreamDeltaChunk(
         request,
         model,
         pipeline,
         state,
-        opts.skipEmptyDelta,
+        interrupted || opts.skipEmptyDelta,
       );
       if (chunk !== undefined) {
         yield chunk;
