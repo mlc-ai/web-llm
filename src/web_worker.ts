@@ -482,6 +482,9 @@ export class WebWorkerMLCEngineHandler {
 export interface ChatWorker {
   onmessage: any;
   postMessage: (message: any) => void;
+  onerror?: any;
+  onmessageerror?: any;
+  addEventListener?: (type: string, listener: (event: any) => void) => void;
 }
 
 /**
@@ -540,13 +543,20 @@ export class WebWorkerMLCEngine implements MLCEngineInterface {
   chatOpts?: ChatOptions[];
 
   private initProgressCallback?: InitProgressCallback;
-  private pendingPromise = new Map<string, (msg: WorkerResponse) => void>();
+  private pendingPromise = new Map<
+    string,
+    {
+      onResponse: (msg: WorkerResponse) => void;
+      onError: (err: Error) => void;
+    }
+  >();
 
   constructor(worker: ChatWorker, engineConfig?: MLCEngineConfig) {
     this.worker = worker;
     worker.onmessage = (event: any) => {
       this.onmessage.bind(this)(event);
     };
+    this.attachWorkerFailureHandlers(worker);
 
     if (engineConfig?.appConfig) {
       this.setAppConfig(engineConfig?.appConfig);
@@ -595,6 +605,53 @@ export class WebWorkerMLCEngine implements MLCEngineInterface {
     this.worker.postMessage(msg);
   }
 
+  private attachWorkerFailureHandlers(worker: ChatWorker) {
+    const onError = (event: any) => {
+      const detail =
+        typeof event?.message === "string" && event.message.length > 0
+          ? event.message
+          : undefined;
+      this.rejectPendingPromises(
+        new Error(detail ? `WebWorker error: ${detail}` : "WebWorker error"),
+      );
+    };
+    const onMessageError = () => {
+      this.rejectPendingPromises(
+        new Error("WebWorker message deserialization error"),
+      );
+    };
+    if (typeof worker.addEventListener === "function") {
+      worker.addEventListener("error", onError);
+      worker.addEventListener("messageerror", onMessageError);
+      return;
+    }
+    const prevOnError = worker.onerror;
+    worker.onerror = (event: any) => {
+      if (typeof prevOnError === "function") {
+        prevOnError(event);
+      }
+      onError(event);
+    };
+    const prevOnMessageError = worker.onmessageerror;
+    worker.onmessageerror = (event: any) => {
+      if (typeof prevOnMessageError === "function") {
+        prevOnMessageError(event);
+      }
+      onMessageError();
+    };
+  }
+
+  private rejectPendingPromises(error: Error) {
+    if (this.pendingPromise.size === 0) {
+      return;
+    }
+    const entries = Array.from(this.pendingPromise.values());
+    this.pendingPromise.clear();
+    for (const entry of entries) {
+      entry.onError(error);
+    }
+  }
+
   protected getPromise<T extends MessageContent>(
     msg: WorkerRequest,
   ): Promise<T> {
@@ -603,7 +660,7 @@ export class WebWorkerMLCEngine implements MLCEngineInterface {
       resolve: (arg: T) => void,
       reject: (arg: any) => void,
     ) => {
-      const cb = (msg: WorkerResponse) => {
+      const onResponse = (msg: WorkerResponse) => {
         if (msg.kind == "return") {
           resolve(msg.content as T);
         } else {
@@ -614,10 +671,18 @@ export class WebWorkerMLCEngine implements MLCEngineInterface {
           }
         }
       };
-      this.pendingPromise.set(uuid, cb);
+      this.pendingPromise.set(uuid, {
+        onResponse,
+        onError: reject,
+      });
     };
     const promise = new Promise<T>(executor);
-    this.worker.postMessage(msg);
+    try {
+      this.worker.postMessage(msg);
+    } catch (err) {
+      this.pendingPromise.delete(uuid);
+      return Promise.reject(err);
+    }
     return promise;
   }
 
@@ -1028,21 +1093,21 @@ export class WebWorkerMLCEngine implements MLCEngineInterface {
         return;
       }
       case "return": {
-        const cb = this.pendingPromise.get(msg.uuid);
-        if (cb === undefined) {
+        const entry = this.pendingPromise.get(msg.uuid);
+        if (entry === undefined) {
           throw Error("return from a unknown uuid msg=" + msg.uuid);
         }
         this.pendingPromise.delete(msg.uuid);
-        cb(msg);
+        entry.onResponse(msg);
         return;
       }
       case "throw": {
-        const cb = this.pendingPromise.get(msg.uuid);
-        if (cb === undefined) {
+        const entry = this.pendingPromise.get(msg.uuid);
+        if (entry === undefined) {
           throw Error("return from a unknown uuid, msg=" + msg);
         }
         this.pendingPromise.delete(msg.uuid);
-        cb(msg);
+        entry.onResponse(msg);
         return;
       }
       default: {

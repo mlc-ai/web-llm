@@ -747,3 +747,83 @@ test("worker throw before first read closes the unused stream", async () => {
   expect(started).toBe(false);
   expect(streams.size).toBe(0);
 });
+
+test("WebWorkerMLCEngine rejects all pending promises on worker error event", async () => {
+  const listeners = new Map<string, Array<(event: any) => void>>();
+  const hostListener = jest.fn();
+  const worker = {
+    onmessage: null as any,
+    postMessage: jest.fn(),
+    addEventListener: (type: string, cb: (event: any) => void) => {
+      const list = listeners.get(type) ?? [];
+      list.push(cb);
+      listeners.set(type, list);
+    },
+  };
+  worker.addEventListener("error", hostListener);
+  const engine = new WebWorkerMLCEngine(worker);
+  const p1 = engine.reload("model-a");
+  const p2 = engine.getMessage("model-a");
+
+  for (const cb of listeners.get("error") ?? []) {
+    cb({ message: "GPU device lost" });
+  }
+
+  await expect(p1).rejects.toThrow("WebWorker error: GPU device lost");
+  await expect(p2).rejects.toThrow("WebWorker error: GPU device lost");
+  expect(hostListener).toHaveBeenCalledTimes(1);
+  expect((engine as any).pendingPromise.size).toBe(0);
+});
+
+test("WebWorkerMLCEngine rejects pending promises on worker messageerror event", async () => {
+  const listeners = new Map<string, Array<(event: any) => void>>();
+  const worker = {
+    onmessage: null as any,
+    postMessage: jest.fn(),
+    addEventListener: (type: string, cb: (event: any) => void) => {
+      const list = listeners.get(type) ?? [];
+      list.push(cb);
+      listeners.set(type, list);
+    },
+  };
+  const engine = new WebWorkerMLCEngine(worker);
+  const pending = engine.reload("model-a");
+
+  for (const cb of listeners.get("messageerror") ?? []) {
+    cb({});
+  }
+
+  await expect(pending).rejects.toThrow(
+    "WebWorker message deserialization error",
+  );
+  expect((engine as any).pendingPromise.size).toBe(0);
+});
+
+test("WebWorkerMLCEngine falls back to onerror/onmessageerror and preserves existing handlers", async () => {
+  const existingOnError = jest.fn();
+  const worker = {
+    onmessage: null as any,
+    onerror: existingOnError as any,
+    postMessage: jest.fn(),
+  };
+  const engine = new WebWorkerMLCEngine(worker);
+  const pending = engine.reload("model-a");
+
+  worker.onerror({ message: "worker crashed" });
+
+  await expect(pending).rejects.toThrow("WebWorker error: worker crashed");
+  expect(existingOnError).toHaveBeenCalledTimes(1);
+  expect((engine as any).pendingPromise.size).toBe(0);
+});
+
+test("WebWorkerMLCEngine cleans up pendingPromise when postMessage throws synchronously", async () => {
+  const worker = {
+    onmessage: null as any,
+    postMessage: jest.fn(() => {
+      throw new Error("worker terminated");
+    }),
+  };
+  const engine = new WebWorkerMLCEngine(worker);
+  await expect(engine.reload("model-a")).rejects.toThrow("worker terminated");
+  expect((engine as any).pendingPromise.size).toBe(0);
+});
