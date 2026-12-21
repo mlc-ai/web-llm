@@ -422,13 +422,24 @@ export class MLCEngine implements MLCEngineInterface {
       throw new MissingModelWasmError(modelRecord.model_id);
     }
     const fetchWasmSource = async () => {
+      const fetchDirectWasm = async (url: string): Promise<ArrayBuffer> => {
+        const response = await fetch(url, {
+          signal: this.reloadController?.signal,
+        });
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch model WASM from ${url}: ${response.status} ${response.statusText}`.trim(),
+          );
+        }
+        return response.arrayBuffer();
+      };
       if (wasmUrl.includes("localhost")) {
         // do not cache wasm on local host as we might update code frequently
-        return (await fetch(wasmUrl)).arrayBuffer();
+        return fetchDirectWasm(wasmUrl);
       } else if (!wasmUrl.startsWith("http")) {
         // do not cache wasm on the same server as it can also refresh
         // rely on the normal caching strategy
-        return (await fetch(new URL(wasmUrl, baseUrl).href)).arrayBuffer();
+        return fetchDirectWasm(new URL(wasmUrl, baseUrl).href);
       } else {
         return await wasmCache.fetchWithCache(
           wasmUrl,
