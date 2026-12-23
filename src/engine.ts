@@ -995,6 +995,8 @@ export class MLCEngine implements MLCEngineInterface {
       this.getLLMStates("ChatCompletionRequest", request.model);
     const selectedModelType =
       this.loadedModelIdToModelType.get(selectedModelId);
+    // Post init updates the request in place, and a stream reads it lazily, so work on a copy.
+    request = { ...request, messages: [...request.messages] };
     API.postInitAndCheckFieldsChatCompletion(
       request,
       selectedModelId,
