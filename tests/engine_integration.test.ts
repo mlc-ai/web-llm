@@ -275,6 +275,58 @@ describe("MLCEngine deterministic integration", () => {
     expect(usageChunk.usage?.prompt_tokens).toBeGreaterThan(0);
   });
 
+  test.each([false, true])(
+    "chatCompletion with tools can reuse the same request, stream=%s",
+    async (stream) => {
+      const modelId = "Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC";
+      const { engine, pipeline } = createEngineWithPipeline(1, modelId);
+      jest
+        .spyOn(pipeline, "getMessage")
+        .mockReturnValue('[{"name":"get_time","arguments":{}}]');
+      const setConversation = jest.spyOn(pipeline, "setConversation");
+      const request: ChatCompletionRequest = {
+        messages: [{ role: "user", content: "What time is it?" }],
+        tools: [{ type: "function", function: { name: "get_time" } }],
+        stream,
+      };
+      const original = structuredClone(request);
+
+      for (let i = 0; i < 2; i++) {
+        const reply = await engine.chatCompletion(request);
+        let finishReason: string | null | undefined;
+        if (Symbol.asyncIterator in reply) {
+          for await (const chunk of reply) {
+            finishReason = chunk.choices[0].finish_reason;
+          }
+        } else {
+          finishReason = reply.choices[0].finish_reason;
+        }
+        expect(finishReason).toBe("tool_calls");
+        expect(request).toEqual(original);
+      }
+      // The tools prompt still reaches the model.
+      expect(setConversation.mock.calls[0][0]).toMatchObject({
+        override_system_message: expect.stringContaining("get_time"),
+      });
+    },
+  );
+
+  test("a chat stream uses the messages passed to chatCompletion", async () => {
+    const { engine } = createEngineWithPipeline(1);
+    const messages: ChatCompletionRequest["messages"] = [
+      { role: "user", content: "Hello" },
+    ];
+    const stream = await engine.chatCompletion({ messages, stream: true });
+    // Chat UIs often add the pending reply to their history before reading.
+    messages.push({ role: "assistant", content: "" });
+
+    let text = "";
+    for await (const chunk of stream) {
+      text += chunk.choices[0].delta.content ?? "";
+    }
+    expect(text).toContain("Hello");
+  });
+
   test("chatCompletion without specifying model when multiple loaded throws error", async () => {
     const engine = createEngineWithMultiplePipelines();
     await expect(
