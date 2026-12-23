@@ -995,6 +995,11 @@ export class MLCEngine implements MLCEngineInterface {
       this.getLLMStates("ChatCompletionRequest", request.model);
     const selectedModelType =
       this.loadedModelIdToModelType.get(selectedModelId);
+    // Tool setup can prepend a system message and set the response format.
+    // Keep those changes local to this call, including on validation errors.
+    if (request.tools != null) {
+      request = { ...request, messages: [...request.messages] };
+    }
     API.postInitAndCheckFieldsChatCompletion(
       request,
       selectedModelId,
