@@ -18,12 +18,44 @@ import {
 } from "../src/openai_api_protocols";
 import { MLCEngine } from "../src/engine";
 import { getConversationFromChatCompletionRequest } from "../src/conversation";
-import { UnclearModelToUseError } from "../src/error";
+import { CustomSystemPromptError, UnclearModelToUseError } from "../src/error";
 import { jest, test, expect, describe, afterEach } from "@jest/globals";
 afterEach(() => {
   jest.useRealTimers();
 });
 describe("MLCEngine deterministic integration", () => {
+  test("Hermes tool calls can reuse the caller's request", async () => {
+    const model = "Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC";
+    const { engine } = createEngineWithPipeline(2, model);
+    const request: ChatCompletionRequest = {
+      model,
+      stream: true,
+      messages: [{ role: "user", content: "Look this up" }],
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "lookup",
+            parameters: { type: "object", properties: {} },
+          },
+        },
+      ],
+    };
+
+    await engine.chat.completions.create(request);
+    await engine.chat.completions.create(request);
+    expect(request.messages).toEqual([
+      { role: "user", content: "Look this up" },
+    ]);
+    expect(request.response_format).toBeUndefined();
+
+    request.messages.unshift({ role: "system", content: "Custom prompt" });
+    await expect(engine.chat.completions.create(request)).rejects.toThrow(
+      CustomSystemPromptError,
+    );
+    expect(request.response_format).toBeUndefined();
+  });
+
   test("chatCompletion aggregates usage without WebGPU", async () => {
     jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
     const { engine, pipeline } = createEngineWithPipeline(3);

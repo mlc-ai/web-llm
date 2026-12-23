@@ -9,3 +9,7 @@ the instruction given by the model releaser and iterate yourself on top of that.
 `function-calling-openai` conforms to the OpenAI function calling usage, leveraging `tools`, `tool_choice`, and `tool_call`
 fields. This is more usable, but sacrifices the flexibility since we have pre-defined system prompt
 for this.
+
+For Hermes models, pass the user messages and tools without a custom system
+prompt or response format. The engine adds both internally for each call, so you
+can reuse the same request without removing the generated prompt.
