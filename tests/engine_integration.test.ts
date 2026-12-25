@@ -442,3 +442,48 @@ describe("ordinary stream lifecycle", () => {
     });
   }
 });
+
+describe("non-streaming seed lifecycle", () => {
+  for (const endpoint of ["chat", "completion"] as const) {
+    const run = (engine: MLCEngine, seed?: number) =>
+      endpoint === "chat"
+        ? engine.chatCompletion({
+            model: MODEL_ID,
+            messages: [{ role: "user", content: "Seeded" }],
+            seed,
+          })
+        : engine.completion({
+            model: MODEL_ID,
+            prompt: "Seeded",
+            seed,
+          });
+
+    test(`${endpoint}: a successful request resets its seed`, async () => {
+      jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
+      const { engine, pipeline } = createEngineWithPipeline(2);
+      const seed = jest.spyOn(pipeline, "setSeed");
+      await run(engine, 17);
+      expect(seed.mock.calls).toEqual([[17], [FIXED_CREATED_DATE.getTime()]]);
+    });
+
+    for (const stage of ["prefill", "decode"] as const) {
+      test(`${endpoint}: ${stage} failure resets the seed before releasing the lock`, async () => {
+        jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
+        const { engine, pipeline } = createEngineWithPipeline(4);
+        const seed = jest.spyOn(pipeline, "setSeed");
+        const lock = (engine as any).loadedModelIdToLock.get(MODEL_ID);
+        const release = jest.spyOn(lock, "release");
+        const error = new Error("inference failed");
+        const fail = jest
+          .spyOn(engine as any, stage)
+          .mockRejectedValueOnce(error);
+        await expect(run(engine, 17)).rejects.toBe(error);
+        expect(seed.mock.calls).toEqual([[17], [FIXED_CREATED_DATE.getTime()]]);
+        expect(seed.mock.invocationCallOrder[1]).toBeLessThan(
+          release.mock.invocationCallOrder[0],
+        );
+        fail.mockRestore();
+      });
+    }
+  }
+});
