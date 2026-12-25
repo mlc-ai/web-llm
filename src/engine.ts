@@ -1042,11 +1042,13 @@ export class MLCEngine implements MLCEngineInterface {
     await lock.acquire();
 
     // Big try-finally to release lock in case of errors
+    let seeded = false;
     try {
       // An interrupt applies only to the request that was running when it was raised.
       this.interruptSignal = false;
       if (request.seed !== null && request.seed !== undefined) {
         selectedPipeline.setSeed(request.seed);
+        seeded = true;
       }
 
       // 2. If request is non-streaming, directly reuse `_generate()`
@@ -1170,14 +1172,15 @@ export class MLCEngine implements MLCEngineInterface {
             : defaultExtra,
         } as CompletionUsage,
       };
-
-      // Reset seed -- we do not want this seed to affect future requests
-      if (request.seed !== null && request.seed !== undefined) {
-        selectedPipeline.setSeed(Date.now());
-      }
       return response;
     } finally {
-      await lock.release();
+      try {
+        // Reset seed -- we do not want this seed to affect future requests,
+        // including after a failed request
+        if (seeded) selectedPipeline.setSeed(Date.now());
+      } finally {
+        await lock.release();
+      }
     }
   }
 
@@ -1240,11 +1243,13 @@ export class MLCEngine implements MLCEngineInterface {
     await lock.acquire();
 
     // Big try-finally to release lock in case of errors
+    let seeded = false;
     try {
       // An interrupt applies only to the request that was running when it was raised.
       this.interruptSignal = false;
       if (request.seed !== null && request.seed !== undefined) {
         selectedPipeline.setSeed(request.seed);
+        seeded = true;
       }
 
       // 2. If request is non-streaming, directly reuse `_generate()`
@@ -1316,14 +1321,15 @@ export class MLCEngine implements MLCEngineInterface {
           },
         } as CompletionUsage,
       };
-
-      // Reset seed -- we do not want this seed to affect future requests
-      if (request.seed !== null && request.seed !== undefined) {
-        selectedPipeline.setSeed(Date.now());
-      }
       return response;
     } finally {
-      await lock.release();
+      try {
+        // Reset seed -- we do not want this seed to affect future requests,
+        // including after a failed request
+        if (seeded) selectedPipeline.setSeed(Date.now());
+      } finally {
+        await lock.release();
+      }
     }
   }
 
