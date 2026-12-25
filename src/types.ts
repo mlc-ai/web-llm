@@ -247,7 +247,8 @@ export interface MLCEngineInterface {
   runtimeStatsText: (modelId?: string) => Promise<string>;
 
   /**
-   * Interrupt the generate process if it is already running.
+   * Interrupt the current generation. For non-streaming requests with multiple
+   * choices, unstarted choices return "abort" and do not contribute to usage.
    */
   interruptGenerate: () => void;
 

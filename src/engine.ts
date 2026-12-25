@@ -1060,29 +1060,32 @@ export class MLCEngine implements MLCEngineInterface {
       let grammar_init_s = 0;
       let grammar_per_token_s = 0;
       for (let i = 0; i < n; i++) {
-        let outputMessage: string;
         if (this.interruptSignal) {
-          // A single interrupt signal should stop all choices' generations
-          selectedPipeline.triggerStop();
-          outputMessage = "";
-        } else {
-          outputMessage =
-            resumableJournal === undefined
-              ? await this._generate(
-                  request,
-                  selectedPipeline,
-                  selectedChatConfig,
-                  genConfig,
-                )
-              : await this.resumableCoordinator.generate(
-                  request,
-                  selectedModelId,
-                  selectedPipeline,
-                  selectedChatConfig,
-                  genConfig,
-                  resumableJournal,
-                );
+          // No generation ran for this choice. The pipeline still holds the previous round.
+          choices.push({
+            finish_reason: "abort",
+            index: i,
+            logprobs: request.logprobs ? { content: [] } : null,
+            message: { role: "assistant", content: request.tools ? null : "" },
+          });
+          continue;
         }
+        const outputMessage =
+          resumableJournal === undefined
+            ? await this._generate(
+                request,
+                selectedPipeline,
+                selectedChatConfig,
+                genConfig,
+              )
+            : await this.resumableCoordinator.generate(
+                request,
+                selectedModelId,
+                selectedPipeline,
+                selectedChatConfig,
+                genConfig,
+                resumableJournal,
+              );
         let finish_reason = selectedPipeline.getFinishReason()!;
 
         // 3. Post processing for function calling
@@ -1256,19 +1259,22 @@ export class MLCEngine implements MLCEngineInterface {
       let prefill_time = 0;
       let decode_time = 0;
       for (let i = 0; i < n; i++) {
-        let outputMessage: string;
         if (this.interruptSignal) {
-          // A single interrupt signal should stop all choices' generations
-          selectedPipeline.triggerStop();
-          outputMessage = "";
-        } else {
-          outputMessage = await this._generate(
-            request,
-            selectedPipeline,
-            selectedChatConfig,
-            genConfig,
-          );
+          // No generation ran for this choice. The pipeline still holds the previous round.
+          choices.push({
+            finish_reason: "abort",
+            index: i,
+            logprobs: request.logprobs ? { content: [] } : null,
+            text: request.echo ? request.prompt : "",
+          });
+          continue;
         }
+        const outputMessage = await this._generate(
+          request,
+          selectedPipeline,
+          selectedChatConfig,
+          genConfig,
+        );
         const finish_reason = selectedPipeline.getFinishReason()!;
 
         choices.push({
