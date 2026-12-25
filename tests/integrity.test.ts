@@ -107,6 +107,24 @@ describe("verifyIntegrity", () => {
     ).resolves.toBeUndefined();
   });
 
+  test("passes with correct unpadded SHA-256 and SHA-512 hashes", async () => {
+    // isValidSRI accepts hashes without their "=" padding.
+    for (const algorithm of ["SHA-256", "SHA-512"] as const) {
+      const sri = (await computeSRI(testData, algorithm)).replace(/=+$/, "");
+      expect(isValidSRI(sri)).toBe(true);
+      await expect(
+        verifyIntegrity(testBuffer, sri, "https://example.com/test.json"),
+      ).resolves.toBeUndefined();
+    }
+  });
+
+  test("throws IntegrityError on unpadded hash mismatch", async () => {
+    const sri = (await computeSRI("other data", "SHA-256")).replace(/=+$/, "");
+    await expect(
+      verifyIntegrity(testBuffer, sri, "https://example.com/test.json"),
+    ).rejects.toThrow(IntegrityError);
+  });
+
   // Test with a well-known hardcoded hash to ensure the implementation
   // produces correct results, not just self-consistent ones.
   // SHA-256 of empty string = 47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=
