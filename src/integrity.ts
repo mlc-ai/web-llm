@@ -126,7 +126,9 @@ export async function verifyIntegrity(
   }
   const actualHash = btoa(binary);
 
-  if (actualHash !== expectedHash) {
+  // parseSRI accepts the base64 hash with or without its "=" padding, so
+  // compare the digests without it.
+  if (actualHash.replace(/=+$/, "") !== expectedHash.replace(/=+$/, "")) {
     const actualSRI = `${algo}-${actualHash}`;
     if (onFailure === "warn") {
       log.warn(
