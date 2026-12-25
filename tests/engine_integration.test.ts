@@ -65,6 +65,51 @@ describe("MLCEngine deterministic integration", () => {
     );
   });
 
+  test.each(["chat", "text"] as const)(
+    "%s: skipped choices do not reuse the interrupted choice's usage or logprobs",
+    async (endpoint) => {
+      const { engine, pipeline } = createEngineWithPipeline(2);
+      const prefill = engine.prefill.bind(engine);
+      jest.spyOn(engine, "prefill").mockImplementationOnce(async (...args) => {
+        await prefill(...args);
+        await engine.interruptGenerate();
+      });
+      const token = { token: "a", bytes: [97], logprob: -1, top_logprobs: [] };
+      jest.spyOn(pipeline, "getTokenLogprobArray").mockReturnValue([token]);
+
+      const options = { model: MODEL_ID, n: 3, logprobs: true };
+      const response =
+        endpoint === "chat"
+          ? await engine.chatCompletion({
+              ...options,
+              messages: [{ role: "user", content: "Hello" }],
+            })
+          : await engine.completion({
+              ...options,
+              prompt: "Hello",
+              echo: true,
+            });
+
+      expect(pipeline.prefillCallCount).toBe(1);
+      expect(response.usage).toMatchObject({
+        prompt_tokens: 5,
+        completion_tokens: 1,
+        total_tokens: 6,
+      });
+      expect(response.choices).toHaveLength(3);
+      expect(response.choices[0].logprobs?.content).toEqual([token]);
+      for (const choice of response.choices.slice(1)) {
+        expect(choice.finish_reason).toBe("abort");
+        expect(choice.logprobs?.content).toEqual([]);
+        if ("text" in choice) {
+          expect(choice.text).toBe("Hello");
+        } else {
+          expect(choice.message.content).toBe("");
+        }
+      }
+    },
+  );
+
   test("a prior interrupt does not abort the next non-streaming chat request", async () => {
     const { engine, pipeline } = createEngineWithPipeline(2);
     await engine.interruptGenerate();
