@@ -412,7 +412,24 @@ export class Conversation {
     if (this.messages.length < 3) {
       throw Error("needs to call getPromptArray for the first message");
     }
-    return this.getPromptArrayInternal(false, this.messages.length - 2, config);
+    const lastRound = this.getPromptArrayInternal(
+      false,
+      this.messages.length - 2,
+      config,
+    );
+    const replyEnding = this.getPreviousReplyEnding();
+    return replyEnding === "" ? lastRound : [replyEnding, ...lastRound];
+  }
+
+  /**
+   * The text that closes the previous reply. Generation stops before this text
+   * reaches the KV cache, so the next round has to start with it.
+   */
+  private getPreviousReplyEnding(): string {
+    const index = this.messages.length - 3;
+    const templateEnding =
+      this.renderRoleTemplateParts(this.messages[index][0])?.[1] ?? "";
+    return templateEnding + this.config.seps[index % this.config.seps.length];
   }
 
   private getArtifactPromptSegmentsInternal(
@@ -525,10 +542,12 @@ export class Conversation {
         "needs to call getArtifactPromptSegments for the first message",
       );
     }
-    return this.getArtifactPromptSegmentsInternal(
+    const lastRound = this.getArtifactPromptSegmentsInternal(
       false,
       this.messages.length - 2,
     );
+    const replyEnding = this.getPreviousReplyEnding();
+    return replyEnding === "" ? lastRound : [replyEnding, ...lastRound];
   }
 
   /**

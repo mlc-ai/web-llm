@@ -416,6 +416,37 @@ test.each([
   ).toThrow(MinValueError);
 });
 
+test.each([
+  ["a stop token", [1, 9], "a", true],
+  ["a stop string made of one token", [1, 4], "a", true],
+  ["a stop string made of two tokens", [1, 2, 3], "a", false],
+  ["a stop string that starts inside a token", [5, 3], "a", false],
+  ["max_tokens", [1, 1, 1, 1], "aaaa", false],
+])(
+  "isReplyInKVCache after %s",
+  (_name, tokenIds, expectedReply, expectedMatch) => {
+    const text: Record<number, string> = {
+      1: "a",
+      2: "EN",
+      3: "D",
+      4: "END",
+      5: "aEN",
+    };
+    const pipeline = createPipeline();
+    pipeline["tokenizer"].decode = jest.fn((ids: Int32Array) =>
+      Array.from(ids, (id) => text[id]).join(""),
+    );
+    pipeline["stopTokens"] = [9];
+    for (const tokenId of tokenIds) {
+      expect(pipeline["stopTriggered"]).toBe(false);
+      pipeline["processNextToken"](tokenId, { stop: ["END"], max_tokens: 4 });
+    }
+    expect(pipeline["stopTriggered"]).toBe(true);
+    expect(pipeline["outputMessage"]).toBe(expectedReply);
+    expect(pipeline.isReplyInKVCache()).toBe(expectedMatch);
+  },
+);
+
 test("triggerStop converts conversation reply to finished state", () => {
   const pipeline = createPipeline();
   pipeline["outputMessage"] = "final";

@@ -1651,12 +1651,14 @@ export class MLCEngine implements MLCEngineInterface {
         !reuseKVCache ||
         previousFinishReason === "abort" ||
         previousFinishReason === "length" ||
+        !pipeline.isReplyInKVCache() ||
         !compareConversationObject(oldConv, newConv)
       ) {
         // Not the same conversation, so not multiround chatting, reset everything (KV cache, etc.)
         // An interrupted or length-limited reply ends with a sampled token that is
         // in the visible text but not yet in the KV cache, so its conversation
-        // cannot be continued in place. Rebuild it from the caller's messages.
+        // cannot be continued in place. A stop string can leave part of itself in
+        // the KV cache. Rebuild both from the caller's messages.
         pipeline.resetChat();
         pipeline.setConversation(newConv);
       } else if (newConv.messages.length === 0) {

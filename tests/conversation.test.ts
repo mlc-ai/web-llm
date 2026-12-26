@@ -319,6 +319,7 @@ describe("Test getConversationFromChatCompletionRequest with image", () => {
       `<|assistant|>\n`,
     ]);
     expect(conv1.getPromptArrayLastRound(config)).toEqual([
+      `<|end|>\n`,
       [
         `<|user|>\n`,
         { url: imageUrl2 } as ImageURL,
@@ -329,6 +330,49 @@ describe("Test getConversationFromChatCompletionRequest with image", () => {
       ],
       `<|assistant|>\n`,
     ]);
+  });
+});
+
+describe("The last round continues the cached reply", () => {
+  test.each([
+    ["one separator", ["<|im_end|>\n"], "{assistant_message}"],
+    ["user and assistant separators", ["\n\n", "</s>"], "{assistant_message}"],
+    ["an ending in the role template", [""], "{assistant_message}</s>"],
+    ["both", ["\n"], "{assistant_message}</s>"],
+    ["no ending", [""], "{assistant_message}"],
+  ])("%s", (_name, seps, assistantTemplate) => {
+    const conversation = getConversation({
+      system_template: "{system_message}\n",
+      system_message: "System",
+      roles: { user: "<user>", assistant: "<assistant>" },
+      role_templates: {
+        user: "[INST]{user_message}[/INST]",
+        assistant: assistantTemplate,
+      },
+      role_content_sep: "\n",
+      role_empty_sep: "\n",
+      seps,
+      stop_str: [],
+      stop_token_ids: [2],
+    } as any);
+    conversation.appendMessage(Role.user, "Question 1");
+    conversation.appendReplyHeader(Role.assistant);
+    let cached = conversation.getPromptArray().join("");
+    for (const round of [1, 2, 3]) {
+      // The stop token ends the reply without entering the KV cache.
+      conversation.finishReply(`Answer ${round}`);
+      cached += `Answer ${round}`;
+      conversation.appendMessage(Role.user, `Question ${round + 1}`);
+      conversation.appendReplyHeader(Role.assistant);
+
+      const lastRound = conversation.getPromptArrayLastRound();
+      expect(conversation.getArtifactPromptSegmentsLastRound()).toEqual(
+        lastRound,
+      );
+      expect(lastRound).not.toContain("");
+      cached += lastRound.join("");
+      expect(cached).toBe(conversation.getPromptArray().join(""));
+    }
   });
 });
 
