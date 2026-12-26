@@ -256,6 +256,8 @@ export class LLMChatPipeline {
   );
   private stopTriggered = false;
   private finishReason: ChatCompletionFinishReason | undefined = undefined;
+  // Whether the KV cache ends with exactly the text of the finished reply.
+  private replyMatchesKVCache = true;
   // frequency of appeared token ids till now (refresh after PrefillStep); token_id mapped to freq
   private appearedTokensFreq = new Map<number, number>();
   private imageDataCache = new Map<string, ImageData>();
@@ -826,6 +828,14 @@ export class LLMChatPipeline {
    */
   getFinishReason(): ChatCompletionFinishReason | undefined {
     return this.finishReason;
+  }
+
+  /**
+   * @returns Whether the KV cache ends with exactly the text of the last
+   * finished reply. False if, for example, it also holds part of a stop string.
+   */
+  isReplyInKVCache(): boolean {
+    return this.replyMatchesKVCache;
   }
 
   /**
@@ -1470,6 +1480,9 @@ export class LLMChatPipeline {
       stopStrs = [];
     }
 
+    // The token being processed has not been forwarded into the KV cache.
+    const cachedText = this.detokenizer.text;
+
     // Stop condition 1: stop token; otherwise, append to `this.outputIds`
     if (stopTokens.includes(nextToken)) {
       this.stopTriggered = true;
@@ -1531,6 +1544,7 @@ export class LLMChatPipeline {
 
     // Finally, modify conversation history if stopped
     if (this.stopTriggered) {
+      this.replyMatchesKVCache = cachedText === this.outputMessage;
       if (!this.conversation.isTextCompletion) {
         this.conversation.finishReply(this.outputMessage);
       }

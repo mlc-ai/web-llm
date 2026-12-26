@@ -124,6 +124,28 @@ describe("MLCEngine deterministic integration", () => {
     },
   );
 
+  test.each([true, false])(
+    "a conversation is only continued in place if the KV cache matches the reply: %s",
+    async (matches) => {
+      const { engine, pipeline } = createEngineWithPipeline(1);
+      const request: ChatCompletionRequest = {
+        model: MODEL_ID,
+        messages: [
+          { role: "user", content: "First" },
+          { role: "assistant", content: "Reply" },
+          { role: "user", content: "Continue" },
+        ],
+      };
+      pipeline.setConversation(
+        getConversationFromChatCompletionRequest(request, mockChatConfig),
+      );
+      jest.spyOn(pipeline, "isReplyInKVCache").mockReturnValue(matches);
+      const reset = jest.spyOn(pipeline, "resetChat");
+      await engine.prefill(request, pipeline, mockChatConfig, {});
+      expect(reset).toHaveBeenCalledTimes(matches ? 0 : 1);
+    },
+  );
+
   test("completion echoes prompt when requested", async () => {
     jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
     const { engine } = createEngineWithPipeline(1);

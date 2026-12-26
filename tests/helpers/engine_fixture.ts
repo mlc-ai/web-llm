@@ -391,6 +391,10 @@ jest.mock("../../src/llm_chat", () => {
       return this.finishReason ?? "stop";
     }
 
+    isReplyInKVCache() {
+      return true;
+    }
+
     getCurRoundDecodingTotalTokens() {
       return this.curRoundDecodingTotalTokens;
     }
