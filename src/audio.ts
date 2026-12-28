@@ -82,6 +82,18 @@ function readExtensibleFormat(
   return view.getUint32(guid, true);
 }
 
+/** Highest sample rate accepted. */
+const MAX_SAMPLE_RATE = 384000;
+
+function checkSampleRate(sampleRate: number) {
+  if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) {
+    audioError("input_audio.sample_rate must be a positive integer");
+  }
+  if (sampleRate > MAX_SAMPLE_RATE) {
+    audioError(`input_audio.sample_rate must not exceed ${MAX_SAMPLE_RATE}`);
+  }
+}
+
 /** Number of samples a recording has once resampled to the target rate. */
 function canonicalLength(
   frameCount: number,
@@ -186,6 +198,7 @@ function decodeWav(
     audioError("WAV block alignment does not match its sample format");
   }
 
+  checkSampleRate(sampleRate);
   const frameCount = dataSize / blockAlign;
   // Reject a recording that is too long before its samples are allocated.
   checkSampleRange(
@@ -233,9 +246,6 @@ function decodeWav(
   }
   return { samples, sampleRate };
 }
-
-/** Highest sample rate accepted. */
-const MAX_SAMPLE_RATE = 384000;
 
 /**
  * Hann windowed sinc kernel for the low-pass applied before downsampling. The
@@ -289,12 +299,7 @@ export function resampleLinear(
   sourceRate: number,
   targetRate: number,
 ): Float32Array {
-  if (!Number.isSafeInteger(sourceRate) || sourceRate <= 0) {
-    audioError("input_audio.sample_rate must be a positive integer");
-  }
-  if (sourceRate > MAX_SAMPLE_RATE) {
-    audioError(`input_audio.sample_rate must not exceed ${MAX_SAMPLE_RATE}`);
-  }
+  checkSampleRate(sourceRate);
   if (samples.length === 0) {
     return new Float32Array();
   }
@@ -354,6 +359,7 @@ export function decodeAudioInput(
     if (!(input.data instanceof Float32Array)) {
       audioError("pcm_f32 input_audio.data must be a Float32Array");
     }
+    checkSampleRate(input.sample_rate);
     checkSampleRange(
       canonicalLength(
         input.data.length,

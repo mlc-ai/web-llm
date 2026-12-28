@@ -281,3 +281,97 @@ test("rejects sample rates the filter cannot handle", () => {
   spy.mockRestore();
   expect(allocations).toEqual([1, 3, 1]);
 });
+
+test("rejects WAV sample rates above the maximum before decoding samples", () => {
+  const highRatePcm = wav({
+    format: 1,
+    sampleRate: 4_000_000_000,
+    channels: 1,
+    interleaved: new Array(30).fill(0),
+  });
+  const highRateFloat = wav({
+    format: 3,
+    sampleRate: 384001,
+    channels: 1,
+    interleaved: [Number.NaN],
+  });
+  const allocations: number[] = [];
+  const original = globalThis.Float32Array;
+  const spy = jest
+    .spyOn(globalThis, "Float32Array")
+    .mockImplementation(function (length?: unknown) {
+      if (typeof length === "number") allocations.push(length);
+      return new original(length as number);
+    } as never);
+  try {
+    expect(() =>
+      decodeAudioInput({ format: "wav", data: base64(highRatePcm) }, processor),
+    ).toThrow(/input_audio\.sample_rate must not exceed 384000/);
+    expect(() =>
+      decodeAudioInput(
+        { format: "wav", data: base64(highRateFloat) },
+        processor,
+      ),
+    ).toThrow(/input_audio\.sample_rate must not exceed 384000/);
+  } finally {
+    spy.mockRestore();
+  }
+  expect(allocations).toEqual([]);
+});
+
+test("validates pcm_f32 sample_rate before range checks and sample scans", () => {
+  expect(() =>
+    decodeAudioInput(
+      { format: "pcm_f32", data: new Float32Array([0, 0]), sample_rate: 0 },
+      processor,
+    ),
+  ).toThrow(/input_audio\.sample_rate must be a positive integer/);
+
+  expect(() =>
+    decodeAudioInput(
+      {
+        format: "pcm_f32",
+        data: new Float32Array([0, 0, 0, 0]),
+        sample_rate: -16000,
+      },
+      { ...processor, min_samples: 2 },
+    ),
+  ).toThrow(/input_audio\.sample_rate must be a positive integer/);
+
+  for (const sample_rate of [Number.NaN, Number.POSITIVE_INFINITY, 16000.5]) {
+    expect(() =>
+      decodeAudioInput(
+        {
+          format: "pcm_f32",
+          data: new Float32Array([Number.NaN]),
+          sample_rate,
+        },
+        processor,
+      ),
+    ).toThrow(/input_audio\.sample_rate must be a positive integer/);
+  }
+
+  for (const sample_rate of [384001, 4_000_000_000]) {
+    expect(() =>
+      decodeAudioInput(
+        {
+          format: "pcm_f32",
+          data: new Float32Array([Number.NaN]),
+          sample_rate,
+        },
+        processor,
+      ),
+    ).toThrow(/input_audio\.sample_rate must not exceed 384000/);
+  }
+
+  expect(
+    decodeAudioInput(
+      {
+        format: "pcm_f32",
+        data: new Float32Array([0]),
+        sample_rate: 384000,
+      },
+      processor,
+    ),
+  ).toHaveLength(1);
+});
