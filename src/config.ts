@@ -238,7 +238,14 @@ export function postInitAndCheckGenerationConfigValues(
           "Got " + bias + " for tokenID " + tokenID,
         );
       }
-      if (isNaN(parseInt(tokenID))) {
+      // Sampling stores the ID in an int32 tensor and uses it to look up the bias.
+      const id = Number(tokenID);
+      if (
+        !Number.isInteger(id) ||
+        id < 0 ||
+        id > 0x7fffffff ||
+        String(id) !== tokenID
+      ) {
         throw new InvalidNumberStringError("logit_bias's keys", tokenID);
       }
     }

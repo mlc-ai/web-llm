@@ -26,19 +26,16 @@ describe("Check generation config illegal values", () => {
     }).toThrow("Make sure -100 < logit_bias <= 100.");
   });
 
-  test("logit_bias invalid key", () => {
-    expect(() => {
-      const genConfig: GenerationConfig = {
-        max_tokens: 10,
-        logit_bias: {
-          thisRaisesError: 50,
-        },
-      };
-      postInitAndCheckGenerationConfigValues(genConfig);
-    }).toThrow(
-      "Make sure logit_bias's keys to be number represented in string.",
-    );
-  });
+  test.each(["thisRaisesError", "12x", "1.5", "01", "-1", "2147483648"])(
+    "rejects invalid logit_bias token ID %s",
+    (key) => {
+      expect(() =>
+        postInitAndCheckGenerationConfigValues({ logit_bias: { [key]: 50 } }),
+      ).toThrow(
+        "Make sure logit_bias's keys to be number represented in string.",
+      );
+    },
+  );
 
   test("top_logprobs out of range", () => {
     expect(() => {
@@ -140,6 +137,14 @@ describe("Reject NaN generation values", () => {
 });
 
 describe("Preserve generation value semantics", () => {
+  test("accepts zero and the largest signed int32 logit_bias key", () => {
+    expect(() =>
+      postInitAndCheckGenerationConfigValues({
+        logit_bias: { "0": -100, "2147483647": 100 },
+      }),
+    ).not.toThrow();
+  });
+
   test("accepts null, undefined, zero, and positive infinity where supported", () => {
     const config: GenerationConfig = {
       repetition_penalty: Number.POSITIVE_INFINITY,
