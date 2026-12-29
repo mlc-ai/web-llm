@@ -17,7 +17,6 @@ jest.mock("@mlc-ai/web-runtime", () => ({
 }));
 
 const reloadMock = jest.fn();
-const initCallback = jest.fn();
 
 jest.mock("../src/engine", () => {
   return {
@@ -27,7 +26,9 @@ jest.mock("../src/engine", () => {
       completion: jest.fn(),
       embedding: jest.fn(),
       forwardTokensAndSample: jest.fn(),
-      getInitProgressCallback: jest.fn(() => initCallback),
+      getInitProgressCallback() {
+        return this.setInitProgressCallback.mock.lastCall?.[0];
+      },
       setInitProgressCallback: jest.fn(),
       setLogitProcessorRegistry: jest.fn(),
       setAppConfig: jest.fn(),
@@ -75,18 +76,12 @@ function createHandler() {
   const handler = new ServiceWorkerMLCEngineHandler();
   const handleTaskMock = jest.fn(async (_uuid: string, task: any) => task());
   (handler as any).handleTask = handleTaskMock;
-  (handler as any).engine = {
-    reload: reloadMock,
-    getInitProgressCallback: jest.fn(() => initCallback),
-  };
   reloadMock.mockClear();
-  initCallback.mockClear();
   return { handler, handleTaskMock, addEventListener };
 }
 
 afterEach(() => {
   reloadMock.mockClear();
-  initCallback.mockClear();
   if (originalNavigator === undefined) {
     delete (globalThis as any).navigator;
   } else {
@@ -148,22 +143,28 @@ test("ServiceWorker handler registers and handles messages during startup", asyn
   });
 });
 
-test("reload with the same model skips engine reload", async () => {
-  const { handler, handleTaskMock } = createHandler();
+test("reload with the same model reports completion to the requesting client", async () => {
+  const { handler, handleTaskMock, addEventListener } = createHandler();
   handler.modelId = ["demo"];
   handler.chatOpts = [];
-  handler.onmessage({
+  const client = { postMessage: jest.fn() };
+  const [, listener] = addEventListener.mock.calls[0];
+  listener({
     data: {
       kind: "reload",
       uuid: "reload-same",
       content: { modelId: ["demo"], chatOpts: [] },
     },
-  } as ServiceWorkerHandlerEvent);
+    source: client,
+    waitUntil: jest.fn(),
+  });
   await handleTaskMock.mock.results[0].value;
   expect(reloadMock).not.toHaveBeenCalled();
-  expect(initCallback).toHaveBeenCalledWith(
-    expect.objectContaining({ progress: 1 }),
-  );
+  expect(client.postMessage).toHaveBeenCalledWith({
+    kind: "initProgressCallback",
+    uuid: "reload-same",
+    content: expect.objectContaining({ progress: 1 }),
+  });
 });
 
 test("reload with new parameters calls engine reload", async () => {
