@@ -123,10 +123,14 @@ export class ServiceWorkerMLCEngineHandler extends WebWorkerMLCEngineHandler {
           } else {
             gpuLabel += " - " + gpuDetectOutput.adapterInfo.vendor;
           }
-          this.engine.getInitProgressCallback()?.({
-            progress: 1,
-            timeElapsed: 0,
-            text: "Finish loading on " + gpuLabel,
+          this.postMessage({
+            kind: "initProgressCallback",
+            uuid: msg.uuid,
+            content: {
+              progress: 1,
+              timeElapsed: 0,
+              text: "Finish loading on " + gpuLabel,
+            },
           });
           onComplete?.(null);
           return null;
