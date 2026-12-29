@@ -26,6 +26,7 @@ Note that all examples below run in-browser and use WebGPU as a backend.
 - [text-completion](text-completion): demonstrates API `engine.completions.create()`, which is pure text completion with no conversation, as opposed to `engine.chat.completions.create()`
 - [embeddings](embeddings): demonstrates API `engine.embeddings.create()`, integration with `EmbeddingsInterface` and `MemoryVectorStore` of [Langchain.js](js.langchain.com), and RAG with Langchain.js using WebLLM for both LLM and Embedding in a single engine
 - [multi-models](multi-models): demonstrates loading multiple models in a single engine concurrently
+- [Scribbler WebLLM notebook](https://scribbler.live/examples/webllm-experiments/): a browser notebook that loads Llama 3.2 with WebLLM and streams the reply, no install.
 
 #### Advanced OpenAI API Capabilities
 
