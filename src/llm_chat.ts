@@ -1048,7 +1048,7 @@ export class LLMChatPipeline {
             );
         }
         const grammar: xgr.CompiledGrammar =
-          responseFormat.type === undefined
+          responseFormat.type === "json_object" && responseFormat.schema == null
             ? await this.grammarCompiler!.compileBuiltinJSONGrammar()
             : responseFormat.type === "json_object"
               ? await this.grammarCompiler!.compileJSONSchema(
