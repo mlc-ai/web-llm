@@ -6,6 +6,7 @@ import {
   ChatOptions,
   AppConfig,
   prebuiltAppConfig,
+  functionCallingModelIds,
   GenerationConfig,
   postInitAndCheckGenerationConfigValues,
   Role,
@@ -995,6 +996,13 @@ export class MLCEngine implements MLCEngineInterface {
       this.getLLMStates("ChatCompletionRequest", request.model);
     const selectedModelType =
       this.loadedModelIdToModelType.get(selectedModelId);
+    // Disable both tool prompting and response parsing for this turn only.
+    if (
+      request.tool_choice === "none" &&
+      functionCallingModelIds.includes(selectedModelId)
+    ) {
+      request = { ...request, tools: undefined };
+    }
     API.postInitAndCheckFieldsChatCompletion(
       request,
       selectedModelId,

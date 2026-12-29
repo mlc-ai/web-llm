@@ -18,12 +18,53 @@ import {
 } from "../src/openai_api_protocols";
 import { MLCEngine } from "../src/engine";
 import { getConversationFromChatCompletionRequest } from "../src/conversation";
-import { UnclearModelToUseError } from "../src/error";
+import { UnclearModelToUseError, UnsupportedModelIdError } from "../src/error";
 import { jest, test, expect, describe, afterEach } from "@jest/globals";
 afterEach(() => {
   jest.useRealTimers();
 });
 describe("MLCEngine deterministic integration", () => {
+  test.each([false, true])(
+    "tool_choice none keeps Hermes replies as text (stream=%s)",
+    async (stream) => {
+      const model = "Hermes-2-Pro-Mistral-7B-q4f16_1-MLC";
+      const { engine } = createEngineWithPipeline(2, model);
+      const request: ChatCompletionRequest = {
+        model,
+        messages: [{ role: "user", content: "Hello" }],
+        tools: [{ type: "function", function: { name: "get_weather" } }],
+        tool_choice: "none",
+        stream,
+      };
+      const reply = await engine.chat.completions.create(request);
+      expect(Symbol.asyncIterator in reply).toBe(stream);
+      if (Symbol.asyncIterator in reply) {
+        const chunks: ChatCompletionChunk[] = [];
+        for await (const chunk of reply) chunks.push(chunk);
+        expect(chunks[0].choices[0].delta.content).toContain("Hello");
+        expect(chunks.at(-1)?.choices[0].finish_reason).toBe("stop");
+      } else {
+        expect(reply.choices[0].finish_reason).toBe("stop");
+        expect(reply.choices[0].message.content).toContain("Hello");
+      }
+      expect(request.messages).toHaveLength(1);
+      expect(request.tools).toHaveLength(1);
+      expect(request.tool_choice).toBe("none");
+      expect(request.response_format).toBeUndefined();
+    },
+  );
+
+  test("tool_choice none still validates tools on unsupported models", async () => {
+    const { engine } = createEngineWithPipeline();
+    await expect(
+      engine.chat.completions.create({
+        messages: [{ role: "user", content: "Hello" }],
+        tools: [{ type: "function", function: { name: "get_weather" } }],
+        tool_choice: "none",
+      }),
+    ).rejects.toThrow(UnsupportedModelIdError);
+  });
+
   test("chatCompletion aggregates usage without WebGPU", async () => {
     jest.useFakeTimers().setSystemTime(FIXED_CREATED_DATE);
     const { engine, pipeline } = createEngineWithPipeline(3);
