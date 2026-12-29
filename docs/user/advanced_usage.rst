@@ -218,6 +218,8 @@ Customizing Token Behavior
 
 You can modify `logit_bias` in `GenerationConfig` to control token likelihood. Setting a token's bias to a positive value increases its likelihood of being generated, while a negative value decreases it. A large negative value (e.g., -100) can effectively prevent the token from being generated.
 
+Use token IDs from the model's vocabulary as decimal strings without leading zeros (for example, ``"0"`` or ``"50256"``). WebLLM stores IDs as signed 32-bit integers and accepts keys from ``"0"`` through ``"2147483647"``.
+
 .. code-block:: typescript
 
    const messages = [
