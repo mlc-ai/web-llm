@@ -80,6 +80,8 @@ type XGrammarMock = {
 const xgrammar = jest.requireMock<XGrammarMock>("@mlc-ai/web-xgrammar");
 const grammarMatcherInstances = xgrammar.GrammarMatcher.__instances;
 const compileGrammarMock = xgrammar.GrammarCompiler.__compileGrammar;
+const compileBuiltinJSONGrammarMock =
+  xgrammar.GrammarCompiler.__compileBuiltinJSONGrammar;
 const compileJSONSchemaMock = xgrammar.GrammarCompiler.__compileJSONSchema;
 const compileStructuralTagMock =
   xgrammar.GrammarCompiler.__compileStructuralTag;
@@ -87,6 +89,7 @@ const compileStructuralTagMock =
 beforeEach(() => {
   grammarMatcherInstances.length = 0;
   compileGrammarMock.mockClear();
+  compileBuiltinJSONGrammarMock.mockClear();
   compileJSONSchemaMock.mockClear();
   compileStructuralTagMock.mockClear();
 });
@@ -1011,6 +1014,20 @@ test("prefillStep reuses grammar matcher when schema unchanged", async () => {
     response_format: { type: "grammar", grammar: "schema_v1" },
   });
   expect(matcher.reset).toHaveBeenCalled();
+});
+
+test("prefillStep uses the built-in JSON grammar only when the schema is omitted", async () => {
+  const pipeline = preparePrefillPipeline();
+  await pipeline.prefillStep("hello", Role.user, undefined, {
+    response_format: { type: "json_object" },
+  });
+  expect(compileBuiltinJSONGrammarMock).toHaveBeenCalledTimes(1);
+  expect(compileJSONSchemaMock).not.toHaveBeenCalled();
+
+  await pipeline.prefillStep("hello", Role.user, undefined, {
+    response_format: { type: "json_object", schema: "{}" },
+  });
+  expect(compileJSONSchemaMock).toHaveBeenCalledTimes(1);
 });
 
 test("prefillStep instantiates new grammar matcher when schema changes", async () => {
